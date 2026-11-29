@@ -26,7 +26,11 @@ registro CNAME "www.$DOM" "${GITHUB_REPOSITORY_OWNER,,}.github.io"
 
 # --- Cloudflare Access para a área da equipe ---
 ORG=$(cf "$API/accounts/$CONTA/access/organizations" | jq -r '.result.auth_domain // empty')
-[ -n "$ORG" ] || falha "O Zero Trust ainda não foi ativado nesta conta. No painel do Cloudflare, abra Zero Trust, escolha um nome de equipe e o plano Free, e rode de novo."
+if [ -z "$ORG" ]; then  # tenta criar a organização do Zero Trust (Cloudflare One) pela API
+  R=$(cf -X POST "$API/accounts/$CONTA/access/organizations" --data '{"name":"Donos da Mídia","auth_domain":"donosdamidia.cloudflareaccess.com"}')
+  echo "$R" | jq -c '.errors' ; ORG=$(echo "$R" | jq -r '.result.auth_domain // empty')
+fi
+[ -n "$ORG" ] || falha "Não consegui ativar o Cloudflare One (Zero Trust). Abra one.dash.cloudflare.com, escolha o nome de equipe donosdamidia e o plano Free, e rode de novo."
 echo "ACCESS_TEAM=$ORG" >> "$GITHUB_ENV"
 INCLUI=$(echo "$REVISORES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | jq -R '{email:{email:.}}' | jq -s .)
 [ "$(echo "$INCLUI" | jq length)" -gt 0 ] || falha "O secret REVISORES está vazio."
