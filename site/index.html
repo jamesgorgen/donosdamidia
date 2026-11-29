@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donos da Mídia</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a public registry, edited like a newspaper data desk
+   IDEA the cadastro of concessions: every station filed under its owner, city by city
+   PICTURE Brazil drawn municipality by municipality, shaded by local stations, relit by any group's footprint
+   COLOUR the brand's own: warm paper ground, coffee-brown ink, mustard and rust from the logo; sequences run cream to mustard to rust to brown
+   TYPE Archivo 800 for titles and figures + Inter for text
+   LAYOUT laptop: title and search across the top, map two-thirds with ranked groups in a ruled column; phone: title, map, list */
+:root{color-scheme:light dark;--bg:light-dark(#fffcf5,#17110d);--ink:light-dark(#2b1810,#f2e5d3);--mut:light-dark(#6e5a4a,#bba791);--rule:light-dark(#e8dcc6,#3a2e25);--soft:light-dark(#faf1de,#231b15);--red:light-dark(#9a3f1d,#e7a05a);--red2:light-dark(#f2d6a2,#5a3b22);--zero:light-dark(#efe7d8,#2a221c);--brown:light-dark(#4a2418,#f0d3a8);--mustard:#e7b043;--ok:light-dark(#5b7a22,#a6c46a);--s1:light-dark(#f2d9a8,#4a3320);--s2:light-dark(#e2a84a,#8a5a2a);--s3:light-dark(#b5582a,#d08a3a);--s4:light-dark(#4a2418,#f3d9a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.fig-n{color:var(--brown);font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;margin:0 0 10px}
+h2{font-size:26px;font-weight:800;margin:0 0 12px}
+h3{font-size:18px;font-weight:700;margin:0 0 6px}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.wrap{max-width:1340px;margin:0 auto}
+header{border-bottom:3px solid #4a2a1f;position:sticky;top:0;background:linear-gradient(90deg,#efc153,#f3cd76 55%,#efc153);color:#3d2119;z-index:5;color-scheme:light}
+header .busca input{background:#fff8e6;border-color:#4a2a1f;color:#2a1610}
+header nav a[aria-current=page]{box-shadow:inset 0 -3px #4a2a1f}
+header nav a[aria-current=page] .ic{color:#4a2a1f}
+.bar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.03em;text-decoration:none;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.logo img{height:58px;width:auto;display:block;margin:-4px 0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kick{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 Archivo,sans-serif;color:var(--brown);margin-bottom:10px}
+.kick .ic{width:30px;height:30px;padding:6px;border-radius:8px;background:var(--mustard);color:#3d2119;stroke-width:1.9}
+.logo b{color:var(--red)}
+nav{display:flex;flex-wrap:wrap;gap:2px 14px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 0;display:inline-flex;align-items:center;gap:6px}
+nav a[aria-current=page] .ic{color:var(--red)}
+nav a[hidden]{display:none}
+nav a[aria-current=page]{box-shadow:inset 0 -3px var(--red)}
+.busca{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
+.busca input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink)}
+.busca input:focus{outline:3px solid var(--red2);outline-offset:1px}
+.sug{position:absolute;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--rule);box-shadow:0 8px 20px #0002;list-style:none;margin:4px 0 0;padding:4px 0;max-height:60vh;overflow:auto;display:none}
+.sug li a{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;text-decoration:none}
+.sug li a:hover,.sug li a.on{background:var(--soft)}
+.sug small{color:var(--mut)}
+.lead{font-size:18px;color:var(--mut);max-width:68ch;margin:0 0 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:4px 24px;margin:0 0 22px;border-top:1px solid var(--rule);padding-top:12px}
+.fig-n{font-size:clamp(28px,3.4vw,40px);font-weight:800;white-space:nowrap}
+.fig-l{font-size:14px;color:var(--mut)}
+.home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.mapbox{position:relative;aspect-ratio:1/1;max-height:720px;width:100%}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox path{stroke:var(--bg);stroke-width:.15}
+.mapbox path:hover{stroke:var(--ink);stroke-width:.8}
+.uf{fill:none;stroke:var(--ink);stroke-width:.6;pointer-events:none;opacity:.55}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:3px;display:none;max-width:260px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{border-bottom:1px solid var(--rule)}
+.rank button{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:8px 2px;min-height:44px}
+.rank button:focus-visible{outline:3px solid var(--red2)}
+.rank button[aria-pressed=true] .nm{color:var(--red)}
+.rank .nm{font-weight:600;font-size:15px}
+.rank .ct{font:700 15px Archivo,sans-serif;text-align:right;white-space:nowrap}
+.rank .meter{grid-column:1/-1;height:6px;background:var(--zero);border-radius:3px;overflow:hidden}
+.rank .meter i{display:block;height:100%;background:var(--red)}
+.rank .sub{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--rule);white-space:nowrap}
+.chip.r{background:var(--red);color:#fff;border-color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.own{font-size:14px;color:var(--mut)}
+.card{border:1px solid var(--rule);border-radius:4px;padding:14px 16px;background:var(--bg)}
+.note{background:var(--soft);border-left:4px solid var(--mustard);padding:12px 16px;font-size:15px;margin:16px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.ctl select,.ctl input{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.btn{font:600 15px Inter,sans-serif;padding:10px 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;min-height:44px}
+.btn:hover{background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.prose{max-width:72ch}
+.prose li{margin-bottom:6px}
+.loading{padding-block:80px;color:var(--mut);font-size:18px}
+#more{margin-top:12px}
+.pol{border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:4px;padding:14px 16px;background:var(--bg)}
+.pol h3{font-size:20px}
+.pol .vin{border-top:1px dashed var(--rule);padding-top:8px;margin-top:8px;font-size:15px}
+.flag{display:inline-block;font:700 12px/1 Archivo,sans-serif;padding:4px 8px;border-radius:3px;background:var(--brown);color:var(--bg);white-space:nowrap;vertical-align:1px}
+.flag.i{background:var(--soft);color:var(--ink);border:1px dashed var(--mut)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:12px}
+.rb{display:inline-flex;align-items:center;font:700 12px/1 Archivo,Inter,sans-serif;letter-spacing:.01em;padding:5px 9px;border-radius:3px;color:#fff;white-space:nowrap;margin:2px 4px 2px 0;vertical-align:1px}
+.rb.q{background:var(--soft);color:var(--ink);border:1px solid var(--rule)}
+.stk{display:flex;height:30px;border-radius:3px;overflow:hidden;background:var(--zero)}
+.stk i{display:block;height:100%;min-width:2px}
+.stk+.legend{margin-top:6px}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(40%,1fr) auto;gap:6px 12px;align-items:center;font-size:14px}
+.hb .bar{height:18px;background:var(--zero);border-radius:2px;overflow:hidden;display:block;position:relative}
+.hb .bar i{position:absolute;top:0;bottom:0}
+.hb .v{font:700 14px Archivo,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.c3{display:inline-grid;grid-template-columns:repeat(3,4.2em);column-gap:6px;text-align:center}.hb .v.c3{text-align:center}.hb .v.c3.hd{white-space:normal;align-self:end}.c3 .z{color:var(--rule);font-weight:400}.c3.hd b{font:600 11px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}.hb .bar.hd{height:auto;background:none}
+@media(max-width:600px){.hbw .hb{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;row-gap:2px}.hbw .hb .bar{grid-column:1/-1;margin:0 0 8px;padding:0;max-width:none}}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;margin:0 0 10px}
+.seg button{font:600 14px Inter,sans-serif;padding:9px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.teaser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:color-mix(in srgb,var(--mustard) 28%,var(--bg));border-left:6px solid var(--mustard);padding:16px 18px;margin-top:24px;text-decoration:none}
+.teaser b{font:800 22px/1.1 Archivo,sans-serif;display:block}
+.sinais{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:8px}
+.sinais .card{padding:10px 12px}
+footer{border-top:3px solid #4a2a1f;font-size:14px;color:#f3e3c6;background:#3d2119}
+@media(max-width:900px){.home,.cols{grid-template-columns:minmax(0,1fr)}.mapbox{max-height:520px}}
+@media(max-width:600px){header{position:static}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;gap:16px}nav a{flex:none}.hb{grid-template-columns:minmax(0,1fr) minmax(45%,1.2fr) auto}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mut);font-size:12px}.stack td.n{text-align:left}.busca{max-width:none;flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){.mapbox path{transition:fill .35s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-municipio" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="i-grupos" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M10.8 7.7 6.8 15.8M13.2 7.7l4 8.1M8 18h8"/></symbol>
+<symbol id="i-impressos" viewBox="0 0 24 24"><path d="M5 4h12v15a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M17 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M8 8h6M8 11.5h6M8 15h3.5"/></symbol>
+<symbol id="i-sites" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></symbol>
+<symbol id="i-veiculos" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 4l4 4 4-4"/><circle cx="16.5" cy="14" r="2"/><path d="M6.5 12h5M6.5 15h5M6.5 18h3"/></symbol>
+<symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="16.8" cy="9" r="2.4"/><path d="M15.5 14.7c3 .1 5 2.1 5 5.3"/></symbol>
+<symbol id="i-concentracao" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12V3.5"/><path d="M12 12l6 6"/></symbol>
+<symbol id="i-politicos" viewBox="0 0 24 24"><path d="M3 9h18L12 4z"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20.5h18"/></symbol>
+<symbol id="i-revisao" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 13l2.5 2.5L16 10.5"/></symbol>
+<symbol id="i-metodo" viewBox="0 0 24 24"><path d="M3.5 5.5c3-1 6-1 8.5.8 2.5-1.8 5.5-1.8 8.5-.8V19c-3-1-6-1-8.5.8-2.5-1.8-5.5-1.8-8.5-.8z"/><path d="M12 6.3v13.5"/></symbol>
+</defs></svg>
+<header><div class="bar">
+  <a class="logo" href="#inicio"><img src="img/logo.png" alt="Donos da Mídia" width="501" height="240"></a>
+  <nav><a href="#inicio"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg><span>Início</span></a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-grupos"/></svg><span>Grupos</span></a><a href="#veiculos"><svg class="ic" aria-hidden="true"><use href="#i-veiculos"/></svg><span>Rádio e TV</span></a><a href="#impressos"><svg class="ic" aria-hidden="true"><use href="#i-impressos"/></svg><span>Jornais</span></a><a href="#sites"><svg class="ic" aria-hidden="true"><use href="#i-sites"/></svg><span>Sites</span></a><a href="#pessoas"><svg class="ic" aria-hidden="true"><use href="#i-pessoas"/></svg><span>Pessoas</span></a><a href="#concentracao"><svg class="ic" aria-hidden="true"><use href="#i-concentracao"/></svg><span>Concentração</span></a><a href="#politicos"><svg class="ic" aria-hidden="true"><use href="#i-politicos"/></svg><span>Políticos</span></a><a href="#revisao" id="navrev" hidden><svg class="ic" aria-hidden="true"><use href="#i-revisao"/></svg><span>Revisão</span></a><a href="#metodo"><svg class="ic" aria-hidden="true"><use href="#i-metodo"/></svg><span>Método</span></a></nav>
+  <div class="busca"><label for="q" style="position:absolute;left:-9999px">Buscar município ou grupo</label>
+    <input id="q" type="search" placeholder="Buscar cidade, grupo ou sócio" autocomplete="off"><ul class="sug" id="sug" role="listbox"></ul></div>
+</div></header>
+<main id="app"><div class="band wrap loading">Carregando o cadastro de 30 mil emissoras…</div></main>
+<footer class="band"><div class="wrap">Donos da Mídia, versão de teste. Dados do Ministério das Comunicações (outorgas, 27/11/2026) e da Receita Federal (quadro societário, edição de novembro de 2026). Os grupos foram montados automaticamente e ainda estão em revisão.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('pt-BR');
+const KEEP = new Set(['LTDA','S/A','SA','S.A.','S.A','TV','FM','AM','EBC','RBS','SBT','ME','EPP','EIRELI','UFPB','UFMA','II','III','IV','RTV','OM','S/C']);
+const MIN = new Set(['de','da','do','das','dos','e','em','a','o']);
+const tc = s => String(s||'').toLowerCase().split(/\s+/).map((w,i)=>KEEP.has(w.toUpperCase())?w.toUpperCase():(i&&MIN.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1))).join(' ');
+const SERV = {tvg:'TV geradora',rtv:'TV retransmissora',fm:'Rádio FM',am:'Rádio AM',com:'Rádio comunitária',rfm:'Retransmissora de rádio',ecr:'Estação complementar',out:'Outro'};
+const LOCAL = new Set(['tvg','fm','am','com']);
+const SIT = {L:'Licenciada', O:'Outorgada, ainda não licenciada', R:'Licença de funcionamento vencida, em renovação', '':''};
+const TIPO = {comercial:'Empresa comercial',sem_fins:'Fundação ou associação',publico:'Emissora pública',comunitaria:'Rádio comunitária'};
+const UFN = {AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+
+let M = {}, MUNS = [], G = {}, GL = [], EM = [], byMun = {}, byGrp = {}, topo = null, EMP = null, HOLD = null, selGroup = null;
+const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+
+/* Decisões da revisão: aplicadas aqui, no navegador, sobre os grupos montados automaticamente.
+   Fonte: banco do sítio (ao vivo) quando disponível; senão, o arquivo data/decisoes.json publicado. */
+let GB = {}, DEC = {}, B0 = {}, BG = {}, LIVE = false;
+function aplicar(dec) {
+  DEC = dec || {};
+  EM.forEach(e => { const d = DEC[e.g0]; let g = e.g0;
+    if (d && (d.status === 'descartar' || (d.excluir || []).includes(e.b))) g = e.g0 + '-' + e.b;
+    else if (d && d.fundir_com && GB[d.fundir_com]) g = d.fundir_com;
+    e.g = g; });
+  byGrp = {}; BG = {}; EM.forEach(e => { if (e.g) { (byGrp[e.g] ||= []).push(e); BG[e.b] ||= e.g; } });
+  G = {}; GL = Object.entries(byGrp).map(([id, es]) => {
+    const b0 = GB[id] || GB[id.split('-')[0]] || {}, base = !!GB[id];
+    const cnt = {}; es.forEach(x => x.rede && (cnt[x.rede] = (cnt[x.rede] || 0) + 1));
+    const ent = {}; es.forEach(x => ent[x.ent] = (ent[x.ent] || 0) + 1);
+    const ne = es.filter(x => LOCAL.has(x.s)).length, d = base ? DEC[id] : null;
+    return {id, nome: base ? b0.nome : Object.entries(ent).sort((a, c) => c[1] - a[1])[0][0], n: es.length, muns: new Set(es.map(x => x.mun)).size,
+      ufs: [...new Set(es.map(x => M[x.mun]?.uf).filter(Boolean))].sort().join(', '),
+      redes: Object.entries(cnt).sort((a, c) => c[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', '),
+      tipo: b0.tipo || 'comercial', emp: base ? b0.emp : new Set(es.map(x => x.b)).size, ne, nr: es.length - ne,
+      rev: d && ['confirmado', 'corrigido', 'dividir'].includes(d.status) ? {nome: d.nome || '', status: d.status, controladores: d.controladores || '', tipo_controle: d.tipo_controle || '', data: (d.atualizado || '').slice(0, 10)} : {}};
+  });
+  GL.forEach(g => G[g.id] = g);
+  idxImp();
+}
+const gsOf = p => [...new Set(p.v.map(v => BG[v[0]]).filter(Boolean))];
+const indSt = (b, k) => DEC[B0[b]]?.indicios?.[k] || 'pendente';
+
+Promise.all([j('data/municipios.json'), j('data/grupos.json'), j('data/emissoras.json'), j('data/municipios.topo.json'), j('data/decisoes.json').catch(() => ({}))]).then(([mu, gr, em, tp, dec]) => {
+  MUNS = mu; mu.forEach(m => M[m[0]] = {id:m[0], nome:m[1], uf:m[2], pop:m[3]});
+  gr.forEach(g => GB[g[0]] = {nome:g[1], tipo:g[6], emp:g[7]});
+  EM = em.map(e => ({mun:e[0], s:e[1], ent:e[2], rede:e[3], g:e[4], cnpj:e[5], b:e[6], sit:e[7] || '', g0:e[8] || e[4]}));
+  EM.forEach(e => { (byMun[e.mun] ||= []).push(e); B0[e.b] ||= e.g0; });
+  aplicar(dec);
+  topo = tp; route(); conectar();
+}).catch(err => { app.innerHTML = `<div class="band wrap loading">Não foi possível carregar os dados (${esc(err.message)}).</div>`; });
+
+const loadEmp = () => EMP ? Promise.resolve() : Promise.all([j('data/empresas.json'), j('data/holdings.json')]).then(([e, h]) => { EMP = {}; e.forEach(x => EMP[x[0]] = {razao:x[1], nat:x[2], socios:x[3]}); HOLD = h; });
+let POL = null, POLP = {}, POLB = {}, POLIB = {}, PARLI = {};
+/* Na versão pública, os indícios vêm do servidor só depois de confirmados pela equipe. */
+const loadPol = () => POL ? Promise.resolve() : j('data/politicos.json').then(d => window.DM_PUBLICO ? j(window.DM_API + '/api/indicios').then(x => (d.indicios = x, d)).catch(() => (d.indicios = [], d)) : d).then(d => { POL = d;
+  d.politicos.forEach(p => p.vinculos.forEach(v => { POLP[v.pessoa] = p; (POLB[v.b] ||= []).push(p); }));
+  d.indicios.forEach(p => { PARLI[p.id] = p; p.itens.forEach(i => (POLIB[i.b] ||= []).push({pid: p.id, ...i})); }); });
+const poli = b => { const c = new Set(), pe = new Set(); (POLIB[b] || []).forEach(i => { const st = indSt(i.b, i.k); if (st === 'confirmado') c.add(i.pid); else if (st !== 'descartado') pe.add(i.pid); }); return {c, pe}; };
+const poliFlags = b => { const {c, pe} = poli(b); return (c.size ? ` <span class="flag">Ligação com parlamentar confirmada na revisão: ${esc([...c].map(id => PARLI[id].nome).join(', '))}</span>` : '') + (pe.size ? ` <a class="flag i" href="#politicos" style="text-decoration:none">Indício de ligação com ${pe.size} parlamentar${pe.size > 1 ? 'es' : ''}, não verificado</a>` : ''); };
+const cargo = p => (p.casa === 'Senado' ? 'Senador(a)' : 'Deputado(a) federal') + ' · ' + p.partido + '-' + p.uf + (p.situacao && p.situacao !== 'em exercício' ? ' · ' + p.situacao : '');
+let PES = null, PESI = {}, PJB = {};
+const loadPes = () => PES ? Promise.resolve() : j('data/pessoas.json').then(d => { PES = d.map(x => ({id:x[0], nome:x[1], n:x[2], gs:x[3], v:x[4], ne:x[5], j:x[6] || []})); PES.forEach(p => { PESI[p.id] = p; p.j.forEach(v => (PJB[v[0]] ||= {})[p.nome] = p.id); }); });
+/* Jornais e revistas: base da Receita filtrada, confirmada por ANJ, Aner, Atlas da Notícia ou pela revisão.
+   Decisões da revisão ficam em publicado/imp-<cnpj básico>. */
+let IMP = null, IMPI = {}, IMPM = {}, IMPG = {};
+const NIVL = {revisado:'Confirmado na revisão', lista:'Associado à ANJ ou à Aner', atlas:'Mapeado pelo Atlas da Notícia', provavel:'Provável, não verificado', possivel:'Possível, não verificado'};
+const NIVC = {revisado:'#5b7a22', lista:'var(--brown)', atlas:'#2f5d7c', provavel:'var(--mustard)', possivel:'var(--zero)'};
+const TIPI = {jornal:'Jornal', revista:'Revista', 'jornal e revista':'Jornal e revista', site:'Site', nativo:'Nativo de plataforma', webradio:'Web rádio ou web TV', emissora_dup:'Rádio ou TV a verificar'};
+const loadImp = () => IMP ? Promise.resolve() : j('data/impressos.json').then(d => { IMP = d.map(x => ({b:x[0], tit:x[1], razao:x[2], tipo:x[3], mun:x[4], uf:x[5], niv0:x[6], fontes:x[7], site:x[8], g0:x[9], via:x[10], socios:x[11], cap:x[12], nat:x[13], ativ:x[14], outros:x[15], auto:x[16], cnpj:x[17] || ''})); IMP.forEach(i => IMPI[i.b] = i); idxImp(); });
+const resG = g => { if (!g) return ''; const d = DEC[g]; if (d?.status === 'descartar') return ''; if (d?.fundir_com && GB[d.fundir_com]) return d.fundir_com; return G[g] ? g : ''; };
+function idxImp() { if (!IMP) return; IMPM = {}; IMPG = {};
+  IMP.forEach(i => { const d = DEC['imp-' + i.b] || {};
+    i.st = d.status || 'pendente'; i.niv = i.st === 'confirmado' ? 'revisado' : i.niv0; i.vis = i.st !== 'descartado' && i.niv !== 'possivel';
+    i.nome = d.titulo || (i.auto ? tc(i.razao) : i.tit); i.g = d.grupo === 'nenhum' ? '' : resG(d.grupo || i.g0); i.gman = !!d.grupo;
+    if (i.vis) { if (i.mun) (IMPM[i.mun] ||= []).push(i); if (i.g) (IMPG[i.g] ||= []).push(i); } }); }
+const nivChip = i => `<span class="chip" style="background:${NIVC[i.niv]};color:${i.niv === 'provavel' || i.niv === 'possivel' ? 'var(--ink)' : '#fff'};border-color:transparent">${esc(NIVL[i.niv])}</span>`;
+const impRow = (i, semMun) => { const m = M[i.mun], g = G[i.g]; return `<tr><td><a href="#j-${esc(i.b)}"><b>${esc(i.nome)}</b></a><div class="own">${esc(TIPI[i.tipo])}${i.razao && !i.auto ? ' · ' + esc(tc(i.razao)) : ''}</div></td>${semMun ? '' : `<td>${m ? `<a href="#m-${esc(i.mun)}">${esc(m.nome)}</a> (${esc(m.uf)})` : `<span class="own">${esc(i.uf || 'Não informado')}</span>`}</td>`}<td>${nivChip(i)}</td><td>${g ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : '<span class="own">Sem ligação com rádio ou TV</span>'}</td></tr>`; };
+const SOCIO = q => /S[óo]cio|Titular/.test(q);
+const ehSocio = p => p.v.some(v => SOCIO(v[1])) || (p.j || []).some(v => SOCIO(v[1]));
+const PAL = ['#7a2e1c','#2f5d7c','#4f7a3a','#c27c1e','#5e3f7a','#a3456b','#8a7a2e','#2e7a72','#8a5a2b','#3d4c63','#b5582a','#5a5a5a'];
+const PUBR = new Set(['TV BRASIL','CAMARA','SENADO','TV CULTURA','REDE MINAS','TVE']);
+let RCOR = null;
+const rcor = r => { if (!RCOR) { const c = {}; EM.forEach(e => { if ((e.s === 'tvg' || e.s === 'rtv') && e.rede) c[e.rede] = (c[e.rede] || 0) + 1; }); RCOR = {}; Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, PAL.length).forEach(([k], i) => RCOR[k] = PAL[i]); } return RCOR[r]; };
+const rb = r => { if (!r) return ''; const c = rcor(r); return c ? `<span class="rb" style="background:${c}">${esc(r)}</span>` : `<span class="rb q">${esc(r)}</span>`; };
+const redesTxt = t => String(t || '').split(', ').filter(Boolean).slice(0, 4).map(x => { const m = x.match(/^(.*) \((\d+)\)$/); return m ? rb(m[1]) : rb(x); }).join('');
+const stk = parts => { const t = parts.reduce((a, p) => a + p[1], 0) || 1; return `<div class="stk" role="img" aria-label="${esc(parts.map(p => p[0] + ': ' + p[1]).join(', '))}">${parts.filter(p => p[1]).map(p => `<i style="width:${(p[1] / t * 100).toFixed(2)}%;background:${p[2]}" title="${esc(p[0])}: ${fmt(p[1])}"></i>`).join('')}</div><div class="legend">${parts.map(p => `<span><i class="sw" style="background:${p[2]}"></i>${esc(p[0])}: <b>${fmt(p[1])}</b>${p[3] ? ' ' + p[3] : ''}</span>`).join('')}</div>`; };
+const hb = (rows, max, unit = '') => `<div class="hb">${rows.map(r => `<span class="lab">${r[0]}</span><span class="bar">${(() => { let x = 0; return (Array.isArray(r[1]) ? r[1] : [[r[1], r[2] || 'var(--red)']]).map(([v, c]) => { const w = v / max * 100, h = `<i style="left:${x.toFixed(2)}%;width:${w.toFixed(2)}%;background:${c}"></i>`; x += w; return h; }).join(''); })()}</span><span class="v">${r[3] ?? fmt(Array.isArray(r[1]) ? r[1].reduce((a, x) => a + x[0], 0) : r[1]) + unit}</span>`).join('')}</div>`;
+const CS = {tvg:'var(--brown)', fm:'#c27c1e', am:'#7a8b3a', com:'#3f7f7a', rtv:'#ecd29a', rfm:'#d9bf91', ecr:'#cdbfa6'};
+const kick = (id, lab) => `<div class="kick"><svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>${lab}</div>`;
+const privados = () => GL.filter(g => g.tipo === 'comercial' || g.tipo === 'sem_fins');
+const gname = g => g.rev?.nome || tc(g.nome);
+const revChip = g => g.rev?.status ? `<span class="chip" style="background:#5b7a22;color:#fff;border-color:#5b7a22">Revisado em ${esc(g.rev.data.split('-').reverse().join('/'))}</span>` : '<span class="chip">Aguardando revisão</span>';
+
+/* ---------- mapa ---------- */
+function mapa(el, mode) {
+  const feats = topojson.feature(topo, Object.values(topo.objects)[0]).features.filter(f => f.geometry && f.geometry.coordinates.length);
+  const ufmesh = topojson.mesh(topo, Object.values(topo.objects)[0], (a, b) => a.properties.id.slice(0,2) !== b.properties.id.slice(0,2) || a === b);
+  const tip = el.querySelector('.tip'), svg = el.querySelector('svg');
+  const localN = id => (byMun[id] || []).filter(e => LOCAL.has(e.s)).length;
+  const grpN = (id, g) => (byMun[id] || []).filter(e => e.g === g).length;
+  const fillOf = f => {
+    const id = f.properties.id;
+    if (mode.zoomUF && id.slice(0,2) !== mode.zoomUF) return 'transparent';
+    if (mode.fill) return mode.fill(id);
+    if (mode.group) return grpN(id, mode.group) ? 'var(--red)' : 'var(--zero)';
+    if (mode.highlight) return id === mode.highlight ? 'var(--red)' : 'var(--zero)';
+    if (mode.set) return mode.set.has(id) ? 'var(--red)' : 'var(--zero)';
+    const n = localN(id);
+    return n === 0 ? 'var(--zero)' : n < 2 ? 'var(--red2)' : n < 5 ? 'color-mix(in srgb,var(--red) 55%,var(--red2))' : 'var(--red)';
+  };
+  const named = 'mapRO' + Math.random().toString(36).slice(2);
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+    const alvo = mode.zoomUF ? feats.filter(f => f.properties.id.slice(0,2) === mode.zoomUF) : feats;
+    const proj = d3.geoIdentity().reflectY(true).fitSize([W, H], {type:'FeatureCollection', features:alvo.length ? alvo : feats});
+    const path = d3.geoPath(proj);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = feats.map(f => `<path d="${path(f)}" data-id="${esc(f.properties.id)}" style="fill:${fillOf(f)}"></path>`).join('') + `<path class="uf" d="${path(ufmesh)}"></path>`;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(el); window[named] = ro;
+  svg.onmousemove = ev => {
+    const id = ev.target.dataset?.id; if (!id) { tip.style.display = 'none'; return; }
+    const m = M[id] || {nome:id, uf:''}; const r = el.getBoundingClientRect();
+    const txt = mode.tip ? mode.tip(id) : mode.set ? (mode.set.has(id) ? 'com emissora ligada' : 'sem emissora ligada') : mode.group ? `${grpN(id, mode.group)} emissoras ou retransmissoras do grupo` : `${localN(id)} emissoras`;
+    tip.textContent = `${m.nome} (${m.uf}): ${txt}`; tip.style.display = 'block';
+    tip.style.left = Math.min(ev.clientX - r.left + 12, r.width - 200) + 'px'; tip.style.top = (ev.clientY - r.top + 12) + 'px';
+  };
+  svg.onmouseleave = () => tip.style.display = 'none';
+  svg.onclick = ev => { const id = ev.target.dataset?.id; if (id) location.hash = 'm-' + id; };
+  return { set(m) { mode = m; svg.querySelectorAll('path[data-id]').forEach(p => p.style.fill = fillOf({properties:{id:p.dataset.id}})); } };
+}
+
+/* ---------- páginas ---------- */
+function inicio() {
+  const pv = privados().sort((a, b) => b.ne - a.ne || b.n - a.n);
+  const top = pv.slice(0, 20);
+  const prop = EM.filter(e => LOCAL.has(e.s)), nProp = prop.length, nRel = EM.length - nProp;
+  const nTop = top.reduce((s, g) => s + g.ne, 0), rTop = top.reduce((s, g) => s + g.nr, 0);
+  const munsCom = new Set(prop.map(e => e.mun)).size;
+  const nTV = prop.filter(e => e.s === 'tvg').length, nTVcam = prop.filter(e => e.s === 'tvg' && /CAMARA DOS DEPUTADOS/i.test(e.ent)).length;
+  const max = top[0].ne;
+  app.innerHTML = `<section class="band wrap">
+    ${kick('inicio', 'Início')}
+    <h1>Quem são os donos dos <span id="ntot">…</span> veículos de comunicação do Brasil</h1>
+    <p class="lead">Emissoras de rádio e TV com outorga, jornais, revistas e sites de notícias, ligados aos sócios registrados na Receita Federal. As ${fmt(nRel)} retransmissoras de TV e rádio apenas repetem o sinal de uma geradora em outras cidades e não entram na soma.</p>
+    <div id="tot"></div>
+    <p class="own" style="margin-top:6px">Nos 20 maiores grupos privados de radiodifusão estão ${fmt(nTop)} emissoras e ${fmt(rTop)} retransmissoras. Das geradoras de TV, ${fmt(nTVcam)} são canais da Câmara dos Deputados.</p>
+    <div class="home" style="margin-top:22px">
+      <div><div class="mapbox" id="mb"><svg role="img" aria-label="Mapa do Brasil por município"></svg><div class="tip"></div></div>
+        <div class="legend" id="lg"></div></div>
+      <div><h2>Maiores grupos privados</h2><p class="own" style="margin-top:-6px">Por número de emissoras próprias. Toque num grupo para ver no mapa onde ele está, com as retransmissoras.</p>
+        <ol class="rank" id="rk">${top.map(g => `<li><button data-g="${esc(g.id)}" aria-pressed="false">
+          <span class="nm">${esc(gname(g))}</span><span class="ct">${fmt(g.ne)}</span>
+          <span class="meter"><i style="width:${(g.ne / max * 100).toFixed(1)}%"></i></span>
+          <span class="sub">${redesTxt(g.redes.split(', ').slice(0,2).join(', '))}${g.nr ? fmt(g.nr) + ' retransmissoras' : esc(TIPO[g.tipo])}</span></button></li>`).join('')}</ol>
+        <p><a href="#grupos">Todos os grupos</a></p></div>
+    </div>
+    <a class="teaser" href="#concentracao"><span><b>Em 1.468 municípios, só uma rede privada de TV tem transmissor. Em 919 deles, é a Globo.</b><span class="own">Veja o mapa da concentração</span></span><span class="fig-n" aria-hidden="true">→</span></a></section>`;
+  const nR = k => prop.filter(e => e.s === k).length;
+  const paintTot = r => { const el = document.getElementById('tot'); if (!el) return;
+    const imp = r.jornal + r.revista, web = r.site + r.nativo, tot = nProp + imp + web;
+    document.getElementById('ntot').textContent = fmt(tot);
+    const tile = (h, n, l) => `<a href="#${h}" style="text-decoration:none;color:inherit"><div class="fig-n">${fmt(n)}</div><div class="fig-l">${l}</div></a>`;
+    el.innerHTML = `<div class="figs">
+      ${tile('veiculos', nProp, `emissoras de rádio e TV: ${fmt(nTV)} geradoras de TV e ${fmt(nProp - nTV)} rádios`)}
+      ${tile('impressos', imp, `jornais e revistas, ${fmt(r.impressos_confirmados)} deles confirmados por associações ou pelo Atlas da Notícia`)}
+      ${tile('sites', web, `sites e veículos digitais de notícias, ${fmt(r.nativo)} deles só em redes sociais`)}
+      ${tile('grupos', privados().filter(g => g.ne >= 2).length, `grupos privados com duas ou mais emissoras; ${fmt(r.com_grupo)} jornais, revistas e sites têm os mesmos donos`)}</div>
+      ${stk([['Geradoras de TV', nTV, 'var(--brown)'], ['Rádios FM e AM', nR('fm') + nR('am'), '#c27c1e'], ['Rádios comunitárias', nR('com'), '#7a8b3a'], ['Jornais', r.jornal, '#b5582a'], ['Revistas', r.revista, '#e7b043'], ['Sites', r.site, '#2f5d7c'], ['Nativos de redes sociais', r.nativo, '#7fa3c2']])}`; };
+  j('data/resumo.json').then(paintTot).catch(() => {});
+  /* quando a lista completa já estiver carregada, os totais refletem a revisão */
+  const doIMP = () => { if (!document.getElementById('tot')) return; const V = IMP.filter(i => i.vis && conta(i));
+    paintTot({jornal: V.filter(i => i.tipo === 'jornal' || i.tipo === 'jornal e revista').length, revista: V.filter(i => i.tipo === 'revista').length, site: V.filter(i => i.tipo === 'site' || i.tipo === 'webradio' || i.tipo === 'emissora_dup').length, nativo: V.filter(i => i.tipo === 'nativo').length,
+      impressos_confirmados: V.filter(i => !ehWeb(i) && i.niv !== 'provavel').length, com_grupo: V.filter(i => i.g).length}); };
+  if (IMP) setTimeout(doIMP, 0); else setTimeout(() => loadImp().then(doIMP), 2500);
+  const mp = mapa(document.getElementById('mb'), {});
+  const lg = document.getElementById('lg');
+  const legendBase = () => lg.innerHTML = `<span>Emissoras no município (geradoras de TV e rádios):</span><span><i class="sw" style="background:var(--zero)"></i>nenhuma</span><span><i class="sw" style="background:var(--red2)"></i>1</span><span><i class="sw" style="background:color-mix(in srgb,var(--red) 55%,var(--red2))"></i>2 a 4</span><span><i class="sw" style="background:var(--red)"></i>5 ou mais</span>`;
+  legendBase();
+  document.getElementById('rk').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('#rk button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    if (on) { b.setAttribute('aria-pressed', 'true'); const g = G[b.dataset.g]; mp.set({group:g.id});
+      lg.innerHTML = `<span><i class="sw" style="background:var(--red)"></i>municípios com emissora ou retransmissora de ${esc(gname(g))} (${fmt(g.muns)})</span><a href="#g-${esc(g.id)}">Ver o grupo</a>`; }
+    else { mp.set({}); legendBase(); }
+  };
+}
+
+function socioTxt(b) {
+  const e = EMP && EMP[b]; if (!e || !e.socios.length) return 'Sem sócios no cadastro (entidade pública ou sem quadro societário)';
+  return (e.nat.startsWith('Associa') || e.nat.startsWith('Funda') ? 'Dirigentes: ' : 'Sócios: ') + e.socios.map(s => `${esc(tc(s[0]))} <span class="own">(${esc(s[1])})</span>`).join('; ');
+}
+
+function municipio(id) {
+  const m = M[id]; if (!m) return naoAchou();
+  const lst = byMun[id] || [];
+  const loc = lst.filter(e => LOCAL.has(e.s)), rtv = lst.filter(e => !LOCAL.has(e.s));
+  const porEnt = {}; loc.forEach(e => { const k = e.b || e.ent; (porEnt[k] ||= {e, s:[]}).s.push(SERV[e.s]); });
+  const ents = Object.values(porEnt).sort((a, b) => (G[b.e.g]?.n || 0) - (G[a.e.g]?.n || 0));
+  const redes = {}; rtv.forEach(e => { const k = e.rede || (e.s === 'tvg' || e.s === 'rtv' ? 'Rede de TV não informada' : SERV[e.s]); (redes[k] ||= []).push(e); });
+  const nGr = new Set(loc.map(e => e.g)).size;
+  app.innerHTML = `<section class="band wrap"><p class="own"><a href="#inicio">Início</a> › ${esc(UFN[m.uf] || m.uf)}</p>
+    ${kick('municipio', 'Município')}<h1>${esc(m.nome)} (${esc(m.uf)})</h1>
+    <p class="lead">${m.pop ? fmt(m.pop) + ' habitantes (Censo 2022). ' : ''}${lst.length ? `${fmt(loc.length)} emissoras de rádio ou TV com outorga para a cidade e ${fmt(rtv.length)} retransmissoras, que repetem o sinal de emissoras de fora.` : 'Nenhuma emissora ou retransmissora registrada neste município.'}</p>
+    <div class="figs">
+      <div><div class="fig-n">${fmt(loc.length)}</div><div class="fig-l">emissoras</div></div>
+      <div><div class="fig-n">${fmt(nGr)}</div><div class="fig-l">grupos donos dessas emissoras</div></div>
+      <div><div class="fig-n">${fmt(rtv.length)}</div><div class="fig-l">retransmissoras</div></div>
+    </div>
+    ${lst.length ? stk(['tvg', 'fm', 'am', 'com', 'rtv', 'rfm', 'ecr'].map(k => [SERV[k], lst.filter(e => e.s === k).length, CS[k]]).filter(p => p[1])) : ''}
+    <div class="cols" style="margin-top:22px"><div>
+      <h2>Quem é dono das emissoras da cidade</h2>
+      ${ents.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Emissora</th><th>Serviço</th><th>Grupo</th></tr></thead><tbody>${ents.map(({e, s}) => {
+        const g = G[e.g]; return `<tr><td><b><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></b> ${rb(e.rede)}<div class="own" data-b="${esc(e.b)}">Carregando sócios…</div></td>
+        <td>${esc([...new Set(s)].join(', '))}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td>
+        <td>${g ? (g.n > 1 ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a><div class="own">${fmt(g.ne)} emissoras${g.nr ? ' e ' + fmt(g.nr) + ' retransmissoras' : ''}</div>` : '<span class="own">Emissora avulsa</span>') : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="own">Nenhuma emissora local.</p>'}
+    </div><div>
+      <div class="mapbox" id="mb" style="aspect-ratio:4/3"><svg role="img" aria-label="Localização no estado"></svg><div class="tip"></div></div><div class="legend"><span><i class="sw" style="background:var(--red)"></i>${esc(m.nome)} no mapa de ${esc(UFN[m.uf] || m.uf)}</span></div>
+      <h2 style="margin-top:18px">Sinais que chegam por retransmissora</h2>
+      ${Object.keys(redes).length ? `<div class="sinais">${Object.entries(redes).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([r, es]) => `<div class="card">${rcor(r) || /RETRANS|ESTA|N[ÃA]O INF/i.test(r) ? (rcor(r) ? rb(r) : `<b>${esc(r)}</b>`) : rb(r)}<div class="own" style="margin-top:4px">por ${[...new Set(es.map(e => e.g))].map(gid => { const g = G[gid]; return g ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : ''; }).join('; ')}</div></div>`).join('')}</div>` : '<p class="own">Nenhuma retransmissora registrada.</p>'}
+    </div></div>
+    <div id="impm"></div></section>`;
+  mapa(document.getElementById('mb'), {highlight:id, zoomUF:id.slice(0,2)});
+  loadImp().then(() => { const l = (IMPM[id] || []).slice().sort((a, b) => (a.niv === 'provavel') - (b.niv === 'provavel') || b.cap - a.cap), el = document.getElementById('impm'); if (!el) return;
+    el.innerHTML = `<h2 style="margin-top:28px"><svg class="ic" aria-hidden="true" style="vertical-align:-3px"><use href="#i-impressos"/></svg> Jornais, revistas e sites com sede na cidade</h2>${l.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Título</th><th>Situação</th><th>Grupo de rádio e TV</th></tr></thead><tbody>${l.map(i => impRow(i, true)).join('')}</tbody></table></div>` : '<p class="own">Nenhum jornal, revista ou site com sede registrada aqui nas bases usadas.</p>'}<p class="own">Fontes: Atlas da Notícia, ANJ, Aner e empresas registradas na Receita com atividade de edição de jornal ou revista. Itens marcados como prováveis ainda não foram verificados. <a href="#impressos">Jornais</a> · <a href="#sites">Sites</a></p>`; });
+  Promise.all([loadEmp(), loadPol()]).then(() => document.querySelectorAll('[data-b]').forEach(d => { d.innerHTML = socioTxt(d.dataset.b) + ((POLB[d.dataset.b] || []).length ? ` <span class="flag">Sócio parlamentar: ${esc(POLB[d.dataset.b].map(p => p.nome).join(', '))}</span>` : '') + poliFlags(d.dataset.b); }));
+}
+
+function grupo(id) {
+  const g = G[id]; if (!g) return naoAchou();
+  const lst = byGrp[id] || [];
+  const porUF = {}; lst.forEach(e => { const uf = M[e.mun]?.uf || '?'; (porUF[uf] ||= []).push(e); });
+  const serv = {}; lst.forEach(e => serv[SERV[e.s]] = (serv[SERV[e.s]] || 0) + 1);
+  const bs = [...new Set(lst.map(e => e.b).filter(Boolean))];
+  app.innerHTML = `<section class="band wrap"><p class="own"><a href="#grupos">Grupos</a> › ${esc(TIPO[g.tipo])}</p>
+    ${kick('grupos', 'Grupo de mídia')}<h1>${esc(gname(g))}</h1>
+    <p class="lead">${g.rev?.nome ? `${esc(tc(g.nome))}. ` : ''}${g.rev?.controladores ? `Controle: ${esc(g.rev.controladores)}. ` : ''}${g.rev?.tipo_controle ? `${esc(g.rev.tipo_controle)}. ` : ''}Grupo societário com ${fmt(bs.length)} ${bs.length > 1 ? 'empresas' : 'empresa'} com emissora${g.emp > bs.length ? `, mais ${fmt(g.emp - bs.length)} holdings ou sócias` : ''}. ${revChip(g)}</p>
+    <div class="figs">
+      <div><div class="fig-n">${fmt(g.ne)}</div><div class="fig-l">emissoras</div></div>
+      <div><div class="fig-n">${fmt(g.nr)}</div><div class="fig-l">retransmissoras</div></div>
+      <div><div class="fig-n">${fmt(g.muns)}</div><div class="fig-l">municípios</div></div>
+      <div><div class="fig-n">${fmt(Object.keys(porUF).length)}</div><div class="fig-l">estados</div></div>
+    </div>
+    <div class="cols"><div><div class="mapbox" id="mb" style="aspect-ratio:1/1"><svg role="img" aria-label="Presença do grupo por município"></svg><div class="tip"></div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--red)"></i>municípios com emissora ou retransmissora do grupo</span></div></div>
+    <div><h2>Perfil</h2>
+      ${stk(['tvg', 'fm', 'am', 'com', 'rtv', 'rfm', 'ecr'].map(k => [SERV[k], lst.filter(e => e.s === k).length, CS[k]]).filter(p => p[1]))}
+      ${g.redes ? `<p style="margin-top:14px">${redesTxt(g.redes)}</p>` : ''}
+      <h2 style="margin-top:20px">Por estado</h2>
+      ${(() => { const rows = Object.entries(porUF).map(([uf, es]) => [uf, es.filter(e => LOCAL.has(e.s)).length, es.filter(e => !LOCAL.has(e.s)).length]).sort((a, b) => (b[1] + b[2]) - (a[1] + a[2])).slice(0, 12); const mx = Math.max(...rows.map(r => r[1] + r[2])); return hb(rows.map(r => [esc(UFN[r[0]] || r[0]), [[r[1], 'var(--red)'], [r[2], CS.rtv]], null, `${fmt(r[1])} + ${fmt(r[2])}`]), mx) + '<div class="legend"><span><i class="sw" style="background:var(--red)"></i>emissoras</span><span><i class="sw" style="background:' + CS.rtv + '"></i>retransmissoras</span></div>'; })()}
+      <h2 style="margin-top:20px">Empresas e sócios</h2><div id="emps" class="own">Carregando…</div></div></div>
+    <div id="impg"></div>
+    <h2 style="margin-top:28px">Emissoras e retransmissoras por estado</h2>
+    ${Object.entries(porUF).sort((a, b) => b[1].length - a[1].length).map(([uf, es]) => `<details><summary>${esc(UFN[uf] || uf)}: ${fmt(es.filter(e => LOCAL.has(e.s)).length)} emissoras, ${fmt(es.filter(e => !LOCAL.has(e.s)).length)} retransmissoras</summary>
+      <div class="scroll"><table class="stack"><thead><tr><th>Município</th><th>Serviço</th><th>Entidade</th><th>Rede</th></tr></thead><tbody>${es.sort((a, b) => (M[a.mun]?.nome || '').localeCompare(M[b.mun]?.nome || '')).map(e => `<tr><td><a href="#m-${esc(e.mun)}">${esc(M[e.mun]?.nome || e.mun)}</a></td><td>${esc(SERV[e.s])}</td><td><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></td><td>${rb(e.rede)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}
+    </section>`;
+  mapa(document.getElementById('mb'), {group:id});
+  loadImp().then(() => { const l = IMPG[id] || [], el = document.getElementById('impg'); if (!el || !l.length) return;
+    el.innerHTML = `<h2 style="margin-top:28px"><svg class="ic" aria-hidden="true" style="vertical-align:-3px"><use href="#i-impressos"/></svg> Jornais, revistas e sites ligados ao grupo</h2><p class="own" style="margin-top:-4px">Empresas de jornal, revista ou site com sócio ou holding em comum com as empresas de rádio e TV do grupo.</p><div class="scroll"><table class="stack"><thead><tr><th>Título</th><th>Município</th><th>Situação</th><th>Grupo</th></tr></thead><tbody>${l.sort((a, b) => b.cap - a.cap).map(i => impRow(i)).join('')}</tbody></table></div>`; });
+  loadPol().then(() => { const dp = [...new Set(bs.flatMap(b => (POLB[b] || []).map(p => p.nome)))], pc = new Set(bs.flatMap(b => [...poli(b).c].map(id => PARLI[id].nome))), ni = new Set(bs.flatMap(b => [...poli(b).pe])).size;
+    if (dp.length || pc.size || ni) document.querySelector('.figs').insertAdjacentHTML('afterend', `<p class="note">${dp.length ? `<b>Parlamentares entre os sócios:</b> ${esc(dp.join(', '))}. ` : ''}${pc.size ? `<b>Ligação indireta confirmada na revisão:</b> ${esc([...pc].join(', '))}. ` : ''}${ni ? `Há indícios, ainda não verificados, de ligação com ${ni} parlamentar${ni > 1 ? 'es' : ''}. ` : ''}<a href="#politicos">Ver políticos</a></p>`); });
+  loadEmp().then(() => {
+    const cnt = {}, cntP = {}; lst.forEach(e => { cnt[e.b] = (cnt[e.b] || 0) + 1; if (LOCAL.has(e.s)) cntP[e.b] = (cntP[e.b] || 0) + 1; });
+    document.getElementById('emps').innerHTML = bs.sort((a, b) => cnt[b] - cnt[a]).map(b => {
+      const e = EMP[b] || {razao:'', nat:'', socios:[]};
+      const hs = e.socios.filter(s => s[2] === 'PJ' && HOLD[s[3]]);
+      return `<div class="card" style="margin-bottom:10px"><h3><a href="#e-${esc(b)}">${esc(tc(e.razao))}</a></h3><div class="own">${esc(e.nat)} · ${fmt(cntP[b] || 0)} emissoras, ${fmt(cnt[b] - (cntP[b] || 0))} retransmissoras</div>
+        <p style="margin:6px 0 0;font-size:15px">${socioTxt(b)}</p>
+        ${hs.map(s => `<p style="margin:6px 0 0;font-size:14px">Sócios de ${esc(tc(HOLD[s[3]][0]))}: ${HOLD[s[3]][1].map(x => esc(tc(x[0]))).join('; ')}</p>`).join('')}</div>`;
+    }).join('');
+  });
+}
+
+function grupos() {
+  app.innerHTML = `<section class="band wrap">${kick('grupos', 'Grupos')}<h1>Grupos de mídia</h1>
+    <p class="lead">Empresas e entidades reunidas por sócios em comum ou por holdings, ordenadas pelo número de emissoras próprias. Retransmissoras aparecem em coluna à parte.</p>
+    <div class="ctl"><label class="own" for="ft">Tipo</label><select id="ft"><option value="">Todos</option>${Object.entries(TIPO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label class="own" for="fu">Estado</label><select id="fu"><option value="">Todos</option>${Object.keys(UFN).map(u => `<option>${u}</option>`).join('')}</select>
+      <label class="own" for="fm">Mínimo de emissoras</label><select id="fm"><option>5</option><option>10</option><option>2</option><option value="1">1</option><option value="0">Também só retransmissoras</option></select></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Grupo</th><th class="n">Emissoras</th><th class="n">Retransmissoras</th><th class="n">Municípios</th><th>Estados</th><th>Redes</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="own" id="cnt"></p></section>`;
+  const f = () => {
+    const t = ft.value, u = fu.value, mn = +fm.value;
+    const r = GL.filter(g => g.ne >= mn && (!t || g.tipo === t) && (!u || g.ufs.split(', ').includes(u))).sort((a, b) => b.ne - a.ne || b.nr - a.nr);
+    document.getElementById('tb').innerHTML = r.slice(0, 400).map(g => `<tr><td><a href="#g-${esc(g.id)}">${esc(gname(g))}</a>${g.rev?.status ? ' <span title="Revisado" style="color:#5b7a22;font-weight:700">✓</span>' : ''}<div class="own">${esc(g.rev?.tipo_controle || TIPO[g.tipo])}</div></td><td class="n">${fmt(g.ne)}</td><td class="n">${fmt(g.nr)}</td><td class="n">${fmt(g.muns)}</td><td>${esc(g.ufs.split(', ').length > 6 ? g.ufs.split(', ').length + ' estados' : g.ufs)}</td><td>${redesTxt(g.redes)}</td></tr>`).join('');
+    document.getElementById('cnt').textContent = `${fmt(r.length)} grupos${r.length > 400 ? ' (mostrando os 400 maiores)' : ''}.`;
+  };
+  const ft = document.getElementById('ft'), fu = document.getElementById('fu'), fm = document.getElementById('fm');
+  [ft, fu, fm].forEach(x => x.onchange = f); f();
+}
+
+function metodo() {
+  app.innerHTML = `<section class="band wrap prose">${kick('metodo', 'Método')}<h1>Método e fontes</h1>
+    <p class="lead">Esta é a primeira versão pública. Os vínculos aqui mostrados são societários e foram montados automaticamente. Os grupos estão sendo revisados um a um; os já revisados levam a marca de revisão, com nome público e tipo de controle confirmados por um editor.</p>
+    <h2>Fontes</h2><ul>
+      <li><b>Emissoras:</b> dados abertos do Ministério das Comunicações. Base de radiodifusão (TV, retransmissoras, FM, AM e estações complementares) e base de rádios comunitárias autorizadas, de 27/11/2026. <a href="https://www.gov.br/mcom/pt-br/acesso-a-informacao/dados-abertos">gov.br/mcom</a></li>
+      <li><b>Sócios:</b> dados abertos do CNPJ da Receita Federal, edição de novembro de 2026, com holdings abertas até dois níveis.</li>
+      <li><b>Emissoras e retransmissoras:</b> contam como emissoras as geradoras de TV e as rádios FM, AM e comunitárias, que têm outorga para produzir programação. Retransmissoras de TV, retransmissoras de rádio da Amazônia e estações complementares apenas repetem um sinal e são contadas à parte. Entram as outorgas ativas, licenciadas ou ainda aguardando licenciamento; a situação aparece quando a estação não está licenciada. Das geradoras de TV, boa parte são canais destinados à Câmara dos Deputados.</li>
+      <li><b>Rede de TV:</b> campo de rede nacional informado na própria base do Ministério. Não há informação equivalente para rádio.</li>
+      <li><b>Jornais e revistas:</b> empresas do CNPJ da Receita com atividade principal de edição de jornais ou revistas (CNAE 5812-3, 5813-1, 5822-1 e 5823-9), ou atividade secundária quando o nome é claramente jornalístico; associados da Associação Nacional de Jornais (ANJ) e da Associação Nacional de Editores de Revistas (Aner), consultados em novembro de 2026; impressos ativos do <a href="https://www.atlas.jor.br/">Atlas da Notícia</a>, obtidos pela API em novembro de 2026, ligados à empresa quando o título aparece na razão social de uma empresa do mesmo município.</li>
+      <li><b>Municípios:</b> IBGE; população do Censo 2022.</li></ul>
+    <h2>Como os grupos são montados</h2>
+    <p>Cada emissora é ligada à empresa pelo CNPJ e aos sócios pelo quadro societário. Empresas que têm uma mesma pessoa no quadro (mesmo nome e mesmos dígitos visíveis do CPF) ou uma holding em comum formam um grupo. Pessoas que aparecem em mais de 60 empresas não unem grupos, para evitar ligações por contadores ou procuradores.</p>
+    <h2>Limitações</h2><ul>
+      <li>Um sócio em comum é um indício de ligação, não prova de controle. O agrupamento pode unir famílias distintas e não identifica parentes com sobrenomes diferentes nem pessoas interpostas.</li>
+      <li>Fundações e associações não têm sócios; aparecem os dirigentes registrados, que não são donos.</li>
+      <li>Nomes de sócios menores de idade não são exibidos.</li>
+      <li>Políticos: deputados federais e senadores são identificados pelo nome completo e pelos dígitos do CPF que constam do TSE e aparecem no quadro de sócios da Receita. Indícios (sócios do parlamentar em outras empresas e sobrenomes pouco comuns no mesmo estado) ${window.DM_PUBLICO ? 'só aparecem depois de verificados um a um pela equipe' : 'aparecem separados e marcados como não verificados'}.</li>
+      <li>Emissoras públicas (EBC, Câmara, Senado, governos e prefeituras) não têm sócios e aparecem como grupos próprios.</li>
+      <li>Jornais e revistas: a Receita não tem cadastro de títulos. A lista parte das empresas ativas com atividade de edição de jornal ou revista, sem os microempreendedores individuais, e é confirmada pelas listas de associados da ANJ e da Aner, pelo Atlas da Notícia e pela revisão. Gráficas e agências registradas com essa atividade ficam fora até serem verificadas. Sites e veículos nativos de plataforma vêm do Atlas da Notícia; a empresa só é identificada quando o nome do veículo coincide com a razão social de uma empresa do mesmo município, e microempreendedores individuais não são ligados.</li></ul>
+    <p class="note">Encontrou um erro? A revisão é contínua e as correções serão incorporadas nas próximas versões.</p></section>`;
+}
+
+function veiculos() {
+  const redes = [...new Set(EM.map(e => e.rede).filter(Boolean))].sort();
+  app.innerHTML = `<section class="band wrap">${kick('veiculos', 'Rádio e TV')}<h1>Emissoras de rádio e TV</h1>
+    <p class="lead">Emissoras de rádio e TV com outorga ativa e, à parte, as retransmissoras que repetem o sinal delas. Jornais e revistas estão na aba <a href="#impressos">Jornais</a>, e sites, na aba <a href="#sites">Sites</a>.</p>
+    <div class="ctl"><input id="vq" type="search" placeholder="Nome da emissora ou cidade" style="flex:1 1 240px">
+      <select id="vu" aria-label="Estado"><option value="">Todos os estados</option>${Object.keys(UFN).map(u => `<option>${u}</option>`).join('')}</select>
+      <select id="vk" aria-label="Tipo"><option value="e">Emissoras</option><option value="r">Retransmissoras</option><option value="">Emissoras e retransmissoras</option></select>
+      <select id="vs" aria-label="Serviço"><option value="">Todos os serviços</option>${Object.entries(SERV).filter(([k]) => k !== 'out').map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <select id="vr" aria-label="Rede"><option value="">Todas as redes</option>${redes.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+      <select id="vg" aria-label="Grupo"><option value="">Avulsas e de grupos</option><option value="a">Só avulsas</option><option value="g">Só de grupos com 10 ou mais emissoras</option></select></div>
+    <p class="own" id="vc"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Serviço</th><th>Município</th><th>Rede</th><th>Grupo</th></tr></thead><tbody id="vt"></tbody></table></div>
+    <button class="btn" id="more">Mostrar mais</button></section>`;
+  let lim = 100, r = [];
+  const vk = document.getElementById('vk'), vq = document.getElementById('vq'), vu = document.getElementById('vu'), vs = document.getElementById('vs'), vr = document.getElementById('vr'), vg = document.getElementById('vg'), more = document.getElementById('more');
+  const paint = () => {
+    document.getElementById('vt').innerHTML = r.slice(0, lim).map(e => { const g = G[e.g], m = M[e.mun] || {nome:'', uf:''};
+      return `<tr><td><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></td><td>${esc(SERV[e.s])}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td><td>${m.nome ? `<a href="#m-${esc(e.mun)}">${esc(m.nome)}</a> (${esc(m.uf)})` : '<span class="own">Não informado</span>'}</td><td>${rb(e.rede)}</td><td>${g && g.n > 1 ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : '<span class="own">Avulsa</span>'}</td></tr>`; }).join('');
+    document.getElementById('vc').textContent = `${fmt(r.length)} resultados${r.length > lim ? `, mostrando ${fmt(lim)}` : ''}.`;
+    more.style.display = r.length > lim ? '' : 'none';
+  };
+  const f = () => {
+    const t = nrm(vq.value.trim());
+    r = EM.filter(e => (!vk.value || (vk.value === 'e') === LOCAL.has(e.s)) && (!vu.value || M[e.mun]?.uf === vu.value) && (!vs.value || e.s === vs.value) && (!vr.value || e.rede === vr.value) &&
+      (!vg.value || (vg.value === 'a' ? !(G[e.g]?.n > 1) : G[e.g]?.ne >= 10)) && (!t || nrm(e.ent + ' ' + (M[e.mun]?.nome || '')).includes(t)))
+      .sort((a, b) => (M[a.mun]?.uf || 'ZZ').localeCompare(M[b.mun]?.uf || 'ZZ') || (M[a.mun]?.nome || '').localeCompare(M[b.mun]?.nome || ''));
+    lim = 100; paint();
+  };
+  [vk, vu, vs, vr, vg].forEach(x => x.onchange = f); vq.oninput = f; more.onclick = () => { lim += 200; paint(); }; f();
+}
+
+function entidade(b) {
+  const lst = EM.filter(e => e.b === b); if (!lst.length) return naoAchou();
+  const g = G[lst[0].g];
+  app.innerHTML = `<section class="band wrap"><p class="own"><a href="#veiculos">Rádio e TV</a></p>${kick('veiculos', 'Emissora')}<h1>${esc(tc(lst[0].ent))}</h1>
+    <p class="lead" id="nat">CNPJ ${esc(lst[0].cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5'))}</p>
+    <div class="figs"><div><div class="fig-n">${fmt(lst.filter(e => LOCAL.has(e.s)).length)}</div><div class="fig-l">emissoras</div></div>
+      <div><div class="fig-n">${fmt(lst.filter(e => !LOCAL.has(e.s)).length)}</div><div class="fig-l">retransmissoras</div></div>
+      <div><div class="fig-n">${fmt(new Set(lst.map(e => e.mun)).size)}</div><div class="fig-l">municípios</div></div>
+      ${g && g.n > lst.length ? `<div><div class="fig-n">${fmt(g.ne)}</div><div class="fig-l">emissoras no grupo <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div></div>` : ''}</div>
+    <div class="cols"><div><h2>Sócios e dirigentes</h2><div id="soc" class="own">Carregando…</div></div>
+    <div><h2>Emissoras e retransmissoras</h2><div class="scroll"><table class="stack"><thead><tr><th>Município</th><th>Serviço</th><th>Rede</th></tr></thead><tbody>${lst.sort((a, c) => (LOCAL.has(c.s) - LOCAL.has(a.s)) || (M[a.mun]?.nome || '').localeCompare(M[c.mun]?.nome || '')).map(e => `<tr><td><a href="#m-${esc(e.mun)}">${esc(M[e.mun]?.nome || e.mun)}</a> (${esc(M[e.mun]?.uf || '')})</td><td>${esc(SERV[e.s])}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td><td>${rb(e.rede)}</td></tr>`).join('')}</tbody></table></div></div></div></section>`;
+  j('data/sites_emissoras.json').then(se => { const l = se[b]; if (!l || !document.getElementById('nat')) return;
+    document.getElementById('nat').insertAdjacentHTML('afterend', `<p><svg class="ic" aria-hidden="true" style="vertical-align:-3px"><use href="#i-sites"/></svg> ${l.map(x => x[1] ? `<a href="${esc(x[1].startsWith('http') ? x[1] : 'https://' + x[1])}" rel="noopener nofollow" target="_blank">${esc(x[0])}</a>` : esc(x[0])).join(' · ')} <span class="own">${l.length > 1 ? 'veículos digitais' : 'veículo digital'} da emissora, segundo o Atlas da Notícia</span></p>`); }).catch(() => {});
+  Promise.all([loadEmp(), loadPes(), loadPol()]).then(() => {
+    const e = EMP[b] || {razao:'', nat:'', socios:[]};
+    if (POLB[b] || POLIB[b]) document.getElementById('nat').insertAdjacentHTML('afterend', `<p>${(POLB[b] || []).map(p => `<span class="flag">Sócio parlamentar: ${esc(p.nome)} (${esc(p.partido)}-${esc(p.uf)})</span>`).join(' ')}${poliFlags(b)}</p>`);
+    document.getElementById('nat').textContent += ' · ' + e.nat;
+    const pid = {}; PES.forEach(p => p.v.forEach(v => { if (v[0] === b) (pid[p.nome] ||= p.id); }));
+    document.getElementById('soc').innerHTML = e.socios.length ? `<ul class="prose" style="padding-left:18px;color:var(--ink)">${e.socios.map(s => `<li>${pid[s[0]] ? `<a href="#p-${esc(pid[s[0]])}">${esc(tc(s[0]))}</a>` : esc(tc(s[0]))} <span class="own">(${esc(s[1])})</span>${s[2] === 'PJ' && HOLD[s[3]] ? `<div class="own">Sócios: ${HOLD[s[3]][1].map(x => esc(tc(x[0]))).join('; ')}</div>` : ''}</li>`).join('')}</ul>` : 'Sem sócios no cadastro (entidade pública ou sem quadro societário).';
+  });
+}
+
+function pessoas() {
+  app.innerHTML = `<section class="band wrap">${kick('pessoas', 'Pessoas')}<h1>Pessoas</h1>
+    <p class="lead">Sócios e dirigentes registrados na Receita Federal das empresas e entidades que têm emissoras, inclusive por meio de holdings, e das empresas de jornais, revistas e sites. Nomes de sócios menores de idade não são publicados.</p>
+    <div class="ctl"><input id="pq" type="search" placeholder="Nome da pessoa" style="flex:1 1 260px">
+      <select id="pt" aria-label="Papel"><option value="s">Só sócios</option><option value="">Sócios e dirigentes</option><option value="d">Só dirigentes</option></select></div>
+    <p class="own" id="pc">Carregando…</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Pessoa</th><th class="n">Emissoras</th><th class="n">Retransmissoras</th><th class="n">Empresas</th><th class="n">Jornais, revistas e sites</th><th>Grupos</th></tr></thead><tbody id="ptb"></tbody></table></div>
+    <button class="btn" id="more">Mostrar mais</button></section>`;
+  loadPes().then(() => {
+    let lim = 100, r = [];
+    const pq = document.getElementById('pq'), pt = document.getElementById('pt'), more = document.getElementById('more');
+    const paint = () => {
+      document.getElementById('ptb').innerHTML = r.slice(0, lim).map(p => `<tr><td><a href="#p-${esc(p.id)}">${esc(tc(p.nome))}</a><div class="own">${esc([...new Set(p.v.map(v => v[1]))].join(', '))}</div></td><td class="n">${fmt(p.ne)}</td><td class="n">${fmt(p.n - p.ne)}</td><td class="n">${fmt(p.v.length)}</td><td class="n">${p.j.length ? fmt(p.j.length) : ''}</td><td>${(gs => gs.slice(0, 3).map(id => G[id] ? `<a href="#g-${esc(id)}">${esc(gname(G[id]))}</a>` : '').join('; ') + (gs.length > 3 ? ` e mais ${gs.length - 3}` : ''))(gsOf(p))}</td></tr>`).join('');
+      document.getElementById('pc').textContent = `${fmt(r.length)} pessoas${r.length > lim ? `, mostrando ${fmt(lim)}` : ''}, ordenadas pelo número de emissoras e depois de jornais, revistas e sites ligados a elas.`;
+      more.style.display = r.length > lim ? '' : 'none';
+    };
+    const f = () => { const t = nrm(pq.value.trim()), k = pt.value;
+      r = PES.filter(p => (!k || (k === 's' ? ehSocio(p) : !ehSocio(p))) && (!t || nrm(p.nome).includes(t))).sort((a, b) => b.ne - a.ne || b.n - a.n || b.j.length - a.j.length); lim = 100; paint(); };
+    pq.oninput = f; pt.onchange = f; more.onclick = () => { lim += 200; paint(); }; f();
+  });
+}
+
+function pessoa(id) {
+  app.innerHTML = `<section class="band wrap loading">Carregando…</section>`;
+  Promise.all([loadPes(), loadEmp(), loadPol(), loadImp()]).then(() => {
+    const p = PESI[id]; if (!p) return naoAchou();
+    const pj = p.j.map(v => [IMPI[v[0]], v[1]]).filter(x => x[0] && x[0].st !== 'descartado');
+    const bs = new Set(p.v.map(v => v[0])); const lst = EM.filter(e => bs.has(e.b));
+    const pp = POLP[p.id];
+    app.innerHTML = `<section class="band wrap"><p class="own"><a href="#pessoas">Pessoas</a></p>${kick('pessoas', 'Pessoa')}<h1>${esc(tc(p.nome))}</h1>
+      ${pp ? `<p><a href="#politicos" class="flag" style="text-decoration:none">${esc(cargo(pp))}</a> <span class="own">Identificação pelo nome completo e pelos dígitos do CPF registrados no TSE.</span></p>` : ''}
+      <p class="lead">${ehSocio(p) ? 'Sócio' : 'Dirigente'} de ${p.v.length ? `${fmt(p.v.length)} ${p.v.length > 1 ? 'empresas ou entidades' : 'empresa ou entidade'} com emissoras de rádio ou TV` : ''}${p.v.length && pj.length ? ' e de ' : ''}${pj.length ? `${fmt(pj.length)} ${pj.length > 1 ? 'jornais, revistas ou sites' : 'jornal, revista ou site'}` : ''}, segundo a Receita Federal.</p>
+      <div class="figs"><div><div class="fig-n">${fmt(lst.filter(e => LOCAL.has(e.s)).length)}</div><div class="fig-l">emissoras ligadas</div></div>
+        <div><div class="fig-n">${fmt(lst.filter(e => !LOCAL.has(e.s)).length)}</div><div class="fig-l">retransmissoras</div></div>
+        <div><div class="fig-n">${fmt(new Set(lst.map(e => e.mun)).size)}</div><div class="fig-l">municípios</div></div>
+        <div><div class="fig-n">${fmt(new Set(lst.map(e => M[e.mun]?.uf)).size)}</div><div class="fig-l">estados</div></div></div>
+      <div class="cols"><div><div class="mapbox" id="mb" style="aspect-ratio:1/1"><svg role="img" aria-label="Presença por município"></svg><div class="tip"></div></div></div>
+      <div><h2>Participações</h2>${p.v.map(([b, q, via]) => { const e = EMP[b] || {razao:b}; const n = lst.filter(x => x.b === b && LOCAL.has(x.s)).length, nr = lst.filter(x => x.b === b && !LOCAL.has(x.s)).length; const g = G[lst.find(x => x.b === b)?.g];
+        return `<div class="card" style="margin-bottom:10px"><h3><a href="#e-${esc(b)}">${esc(tc(e.razao))}</a></h3><div class="own">${esc(q)}${via ? ` em ${esc(tc(via))}, sócia desta empresa` : ''} · ${fmt(n)} emissoras${nr ? ', ' + fmt(nr) + ' retransmissoras' : ''}</div>${g && g.n > 1 ? `<div class="own">Grupo: <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div>` : ''}</div>`; }).join('')}
+      ${pj.length ? `<h2 style="margin-top:18px"><svg class="ic" aria-hidden="true" style="vertical-align:-3px"><use href="#i-impressos"/></svg> Jornais, revistas e sites</h2>${pj.map(([i, q]) => { const g = G[i.g]; return `<div class="card" style="margin-bottom:10px"><h3><a href="#j-${esc(i.b)}">${esc(i.nome)}</a></h3><div class="own">${esc(q)} · ${esc(TIPI[i.tipo])}${M[i.mun] ? ' · ' + esc(M[i.mun].nome) + ' (' + esc(M[i.mun].uf) + ')' : ''}</div><div style="margin-top:4px">${nivChip(i)}</div>${g ? `<div class="own">Grupo: <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div>` : ''}</div>`; }).join('')}` : ''}
+      <p class="own">Homônimos são possíveis: a identificação usa o nome e os dígitos visíveis do CPF publicados pela Receita.</p></div></div></section>`;
+    const set = new Set([...lst.map(e => e.mun), ...pj.map(([i]) => i.mun).filter(Boolean)]);
+    mapa(document.getElementById('mb'), {set});
+  });
+}
+
+const WEB = new Set(['site', 'nativo', 'webradio', 'emissora_dup']), ehWeb = i => WEB.has(i.tipo);
+const conta = i => i.tipo !== 'emissora_dup' || i.st === 'confirmado';
+const TXT = {
+  impressos: {ic:'impressos', kick:'Jornais e revistas', plural:'jornais e revistas', um:'jornal ou revista', ph:'Título, empresa ou cidade', tipos:[['jornal', 'Jornais'], ['revista', 'Revistas']],
+    lead: conf => `A lista junta os impressos mapeados pelo Atlas da Notícia e pelas associações do setor com as empresas ativas que a Receita Federal registra com atividade de edição de jornal ou revista, sem os microempreendedores individuais. Quando a empresa é identificada, ela é ligada aos seus sócios. ${fmt(conf)} estão confirmados pelo Atlas, pelas associações ou pela revisão; as demais são prováveis e aguardam verificação.`,
+    nota: n => `Prováveis não são confirmados: a atividade econômica é declarada pela própria empresa, e algumas são gráficas, agências ou empresas sem circulação. Quando não há título conhecido, aparece o nome da empresa. Outras ${fmt(n)} empresas com a mesma atividade, mas sem nome jornalístico, só entram depois de verificadas.`},
+  sites: {ic:'sites', kick:'Sites', plural:'sites e perfis jornalísticos', um:'site', ph:'Nome do site ou cidade', tipos:[['site', 'Sites'], ['nativo', 'Nativos de plataforma'], ['webradio', 'Web rádios e web TVs'], ['emissora_dup', 'Rádios e TVs a verificar']],
+    lead: () => `Veículos digitais de notícias mapeados pelo Atlas da Notícia: sites e veículos nativos de plataforma, que publicam só em redes como Instagram, Facebook ou YouTube. Não há registro obrigatório de sites; o dono só aparece quando o nome do veículo coincide com o de uma empresa do mesmo município na Receita Federal.`,
+    nota: () => `Sites de emissoras de rádio e TV com outorga não entram aqui: aparecem na ficha da própria emissora, na aba Rádio e TV. Os que têm nome de rádio ou TV mas cuja outorga não foi encontrada no município estão marcados como "a verificar". A maior parte dos sites não tem empresa identificada: muitos são mantidos por pessoas físicas ou por empresas com nome diferente do veículo. Microempreendedores individuais não são ligados, para não expor pessoas físicas. A revisão pode acrescentar empresas a partir de outras fontes.`}};
+function impressos(modo = 'impressos') {
+  const T = TXT[modo], web = modo === 'sites';
+  app.innerHTML = `<section class="band wrap loading">Carregando ${T.plural}…</section>`;
+  loadImp().then(() => {
+    const V = IMP.filter(i => i.vis && ehWeb(i) === web), VC = V.filter(conta), nDup = V.length - VC.length, c = {}; V.forEach(i => c[i.niv] = (c[i.niv] || 0) + 1);
+    const conf = (c.revisado || 0) + (c.lista || 0) + (c.atlas || 0), nG = VC.filter(i => i.g).length, nE = VC.filter(i => i.razao).length;
+    const nPos = IMP.filter(i => i.niv === 'possivel' && i.st !== 'descartado').length;
+    const munC = {}; V.forEach(i => { if (i.mun) munC[i.mun] = (munC[i.mun] || 0) + 1; });
+    const porUF = {}; V.forEach(i => { const u = M[i.mun]?.uf || i.uf; if (!u) return; const o = porUF[u] ||= [0, 0]; o[web ? (i.razao ? 0 : 1) : (i.niv === 'provavel' ? 1 : 0)]++; });
+    const ufr = Object.entries(porUF).sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])).slice(0, 14), umx = Math.max(...ufr.map(r => r[1][0] + r[1][1]));
+    const gr = {}; V.forEach(i => { if (i.g) gr[i.g] = (gr[i.g] || 0) + 1; });
+    const grr = Object.entries(gr).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const leg2 = web ? ['com empresa identificada', 'sem empresa identificada'] : ['confirmados', 'prováveis'];
+    const figs = web ? [[VC.filter(i => i.tipo !== 'nativo').length, `sites de notícias ativos, ${fmt(VC.filter(i => i.tipo === 'webradio').length)} deles web rádios ou web TVs`], [VC.filter(i => i.tipo === 'nativo').length, 'veículos nativos de plataforma'], [nE, `com empresa identificada, ${fmt(nG)} deles ligados a grupos de rádio e TV`], [Object.keys(munC).length, 'municípios com sede de veículo digital']]
+      : [[conf, `confirmados pela ANJ, pela Aner${c.atlas ? ', pelo Atlas da Notícia' : ''} ou pela revisão`], [c.provavel || 0, 'prováveis, com atividade e nome de jornal ou revista'], [nE, `com empresa identificada na Receita, ${fmt(nG)} deles ligados a grupos de rádio e TV`], [Object.keys(munC).length, 'municípios com sede de jornal ou revista']];
+    app.innerHTML = `<section class="band wrap">${kick(T.ic, T.kick)}<h1>${fmt(VC.length)} ${T.plural}; ${fmt(nG)} têm donos em comum com emissoras de rádio e TV</h1>
+      <p class="lead">${T.lead(conf)}</p>
+      <div class="figs">${figs.map(f => `<div><div class="fig-n">${fmt(f[0])}</div><div class="fig-l">${f[1]}</div></div>`).join('')}</div>
+      ${web ? stk([['Com empresa identificada', nE, 'var(--brown)'], ['Sem empresa identificada', VC.length - nE, 'var(--mustard)']].concat(nDup ? [['Rádio ou TV a verificar, fora da soma', nDup, 'var(--zero)']] : [])) : stk(['revisado', 'lista', 'atlas', 'provavel'].filter(k => c[k]).map(k => [NIVL[k], c[k], NIVC[k]]))}
+      <div class="home" style="margin-top:22px"><div><div class="mapbox" id="mb"><svg role="img" aria-label="Municípios com sede de ${T.um}"></svg><div class="tip"></div></div>
+        <div class="legend"><span>${web ? 'Veículos digitais' : 'Jornais e revistas'} com sede no município:</span><span><i class="sw" style="background:var(--zero)"></i>nenhum</span><span><i class="sw" style="background:var(--s1)"></i>1</span><span><i class="sw" style="background:var(--s2)"></i>2 a 4</span><span><i class="sw" style="background:var(--s4)"></i>5 ou mais</span></div></div>
+      <div><h2>Por estado</h2>${hb(ufr.map(([u, v]) => [esc(UFN[u] || u), [[v[0], 'var(--brown)'], [v[1], 'var(--mustard)']], null, fmt(v[0] + v[1])]), umx)}
+        <div class="legend"><span><i class="sw" style="background:var(--brown)"></i>${leg2[0]}</span><span><i class="sw" style="background:var(--mustard)"></i>${leg2[1]}</span></div>
+        ${grr.length ? `<h2 style="margin-top:22px">Grupos de rádio e TV com mais ${web ? 'sites' : 'jornais e revistas'}</h2>${hb(grr.map(([g, n]) => [`<a href="#g-${esc(g)}">${esc(gname(G[g]))}</a>`, n]), grr[0][1])}` : ''}</div></div>
+      <h2 style="margin-top:28px">Lista</h2>
+      <div class="ctl"><input id="iq" type="search" placeholder="${T.ph}" style="flex:1 1 240px">
+        <select id="iu" aria-label="Estado"><option value="">Todos os estados</option>${Object.keys(UFN).map(u => `<option>${u}</option>`).join('')}</select>
+        <select id="it" aria-label="Tipo"><option value="">Todos os tipos</option>${T.tipos.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
+        ${web ? `<select id="in" aria-label="Empresa"><option value="">Com e sem empresa identificada</option><option value="e">Só com empresa identificada</option></select>` : `<select id="in" aria-label="Situação"><option value="">Confirmados e prováveis</option><option value="c">Só confirmados</option><option value="provavel">Só prováveis</option></select>`}
+        <select id="ig" aria-label="Ligação"><option value="">Com e sem ligação com rádio e TV</option><option value="g">Só ligados a grupos de rádio e TV</option><option value="a">Só sem ligação</option></select></div>
+      <p class="own" id="ic"></p>
+      <div class="scroll"><table class="stack"><thead><tr><th>${web ? 'Nome' : 'Título'}</th><th>Município</th><th>Situação</th><th>Grupo de rádio e TV</th></tr></thead><tbody id="itb"></tbody></table></div>
+      <button class="btn" id="more">Mostrar mais</button>
+      <p class="note">${T.nota(nPos)}</p></section>`;
+    const cnt = id => munC[id] || 0;
+    mapa(document.getElementById('mb'), {fill: id => { const n = cnt(id); return !n ? 'var(--zero)' : n < 2 ? 'var(--s1)' : n < 5 ? 'var(--s2)' : 'var(--s4)'; }, tip: id => `${cnt(id)} ${web ? 'veículos digitais' : 'jornais ou revistas'}`});
+    let lim = 100, r = [];
+    const $i = x => document.getElementById(x), more = $i('more');
+    const paint = () => { $i('itb').innerHTML = r.slice(0, lim).map(i => impRow(i)).join(''); $i('ic').textContent = `${fmt(r.length)} resultados${r.length > lim ? `, mostrando ${fmt(lim)}` : ''}.`; more.style.display = r.length > lim ? '' : 'none'; };
+    const ord = {revisado: 0, lista: 0, atlas: 1, provavel: 2};
+    const f = () => { const t = nrm($i('iq').value.trim()), u = $i('iu').value, tp = $i('it').value, nv = $i('in').value, g = $i('ig').value;
+      r = V.filter(i => (!u || (M[i.mun]?.uf || i.uf) === u) && (!tp || (tp === 'site' ? i.tipo === 'site' : i.tipo.includes(tp))) && (!nv || (nv === 'e' ? !!i.razao : nv === 'c' ? i.niv !== 'provavel' : i.niv === nv)) && (!g || (g === 'g' ? !!i.g : !i.g)) &&
+        (!t || nrm(i.nome + ' ' + i.razao + ' ' + (M[i.mun]?.nome || '')).includes(t))).sort((a, b) => !!b.g - !!a.g || !!b.razao - !!a.razao || ord[a.niv] - ord[b.niv] || b.cap - a.cap);
+      lim = 100; paint(); };
+    ['iu', 'it', 'in', 'ig'].forEach(x => $i(x).onchange = f); $i('iq').oninput = f; more.onclick = () => { lim += 200; paint(); }; f();
+  });
+}
+
+function impresso(b) {
+  app.innerHTML = `<section class="band wrap loading">Carregando…</section>`;
+  Promise.all([loadImp(), loadPes()]).then(() => {
+    const i = IMPI[b]; if (!i || i.st === 'descartado') return naoAchou();
+    const m = M[i.mun], g = G[i.g], pid = PJB[b] || {}, web = ehWeb(i);
+    const cnpj = /^\d{8}$/.test(i.cnpj) ? i.cnpj.replace(/^(\d{2})(\d{3})(\d{3})$/, '$1.$2.$3') : '';
+    const site = i.site ? (i.site.startsWith('http') ? i.site : 'https://' + i.site) : '';
+    app.innerHTML = `<section class="band wrap"><p class="own"><a href="#${web ? 'sites' : 'impressos'}">${web ? 'Sites' : 'Jornais e revistas'}</a>${m ? ` › <a href="#m-${esc(i.mun)}">${esc(m.nome)} (${esc(m.uf)})</a>` : ''}</p>
+      ${kick(web ? 'sites' : 'impressos', TIPI[i.tipo])}<h1>${esc(i.nome)}</h1>
+      <p class="lead">${i.razao ? `${esc(tc(i.razao))}${cnpj ? ` · CNPJ ${esc(cnpj)}` : ''}${i.nat ? ' · ' + esc(i.nat) : ''}` : 'A empresa responsável ainda não foi identificada no cadastro da Receita usado aqui.'}</p>
+      <p>${nivChip(i)} ${i.fontes.map(f => `<span class="chip">${esc(f)}</span>`).join(' ')} ${site ? `<a href="${esc(site)}" rel="noopener nofollow" target="_blank">${esc(site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 60))}</a>` : ''}</p>
+      ${g ? `<div class="note"><b>Mesmos donos de <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></b>, grupo com ${fmt(g.ne)} emissoras e ${fmt(g.nr)} retransmissoras. ${i.gman ? 'Ligação definida na revisão.' : `Ligação pelo quadro de sócios: ${esc(i.via.map(v => v === 'mesma empresa' ? 'a própria empresa tem emissora' : tc(v)).join('; '))}.`}${!i.gman && i.outros.length ? ` <span class="own">Também há sócio em comum com ${i.outros.map(x => G[resG(x)] ? `<a href="#g-${esc(resG(x))}">${esc(gname(G[resG(x)]))}</a>` : '').filter(Boolean).join(', ')}.</span>` : ''}</div>` : ''}
+      <div class="cols"><div><h2>Sócios e dirigentes</h2>${i.socios.length ? `<ul class="prose" style="padding-left:18px;color:var(--ink)">${i.socios.map(s => `<li>${pid[s[0]] ? `<a href="#p-${esc(pid[s[0]])}">${esc(tc(s[0]))}</a>` : esc(tc(s[0]))} <span class="own">(${esc(s[1])})</span></li>`).join('')}</ul>` : `<p class="own">${i.razao ? 'Sem sócios no cadastro (entidade sem quadro societário).' : 'Sem empresa identificada.'}</p>`}</div>
+      <div>${m ? `<div class="mapbox" id="mb" style="aspect-ratio:4/3"><svg role="img" aria-label="Sede no mapa do estado"></svg><div class="tip"></div></div><div class="legend"><span><i class="sw" style="background:var(--red)"></i>sede em ${esc(m.nome)}</span></div>` : ''}
+        <p class="own">${i.ativ === 'principal' ? 'Atividade principal registrada na Receita: edição de ' + (i.tipo === 'revista' ? 'revistas' : i.tipo === 'jornal' ? 'jornais' : 'jornais e revistas') + '.' : i.ativ === 'secundária' ? 'A edição de jornal ou revista aparece como atividade secundária na Receita.' : ''} ${i.niv === 'provavel' ? 'Ainda não verificado: pode ser gráfica, agência ou publicação fora de circulação.' : ''}${web && i.razao ? 'Empresa identificada pela coincidência do nome do veículo com a razão social, no mesmo município.' : ''}</p></div></div></section>`;
+    if (m) mapa(document.getElementById('mb'), {highlight:i.mun, zoomUF:i.mun.slice(0,2)});
+  });
+}
+
+function concentracao() {
+  const priv = e => { const g = G[e.g]; return g && (g.tipo === 'comercial' || g.tipo === 'sem_fins'); };
+  const TVs = EM.filter(e => (e.s === 'tvg' || e.s === 'rtv') && M[e.mun] && priv(e));
+  const rM = {}, gM = {}, rMun = {}, rOps = {};
+  TVs.forEach(e => { if (e.rede && !PUBR.has(e.rede)) { (rM[e.mun] ||= new Set()).add(e.rede); (rMun[e.rede] ||= new Set()).add(e.mun); } (gM[e.mun] ||= new Set()).add(e.g); });
+  EM.forEach(e => { if ((e.s === 'tvg' || e.s === 'rtv') && e.rede) (rOps[e.rede] ||= new Set()).add(e.g); });
+  const ids = Object.keys(M), POP = ids.reduce((a, i) => a + M[i].pop, 0);
+  const cls = n => n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4;
+  const CL = [['Nenhuma', 'var(--zero)'], ['Uma', 'var(--s1)'], ['Duas', 'var(--s2)'], ['Três ou quatro', 'var(--s3)'], ['Cinco ou mais', 'var(--s4)']];
+  const cm = [0, 0, 0, 0, 0], cp = [0, 0, 0, 0, 0];
+  ids.forEach(i => { const k = cls(rM[i]?.size || 0); cm[k]++; cp[k] += M[i].pop; });
+  const soGlobo = ids.filter(i => rM[i]?.size === 1 && rM[i].has('GLOBO'));
+  const so1 = ids.filter(i => rM[i]?.size === 1).length;
+  const reach = Object.entries(rMun).map(([r, ms]) => [r, [...ms].reduce((a, m) => a + M[m].pop, 0) / POP * 100, ms.size, rOps[r]?.size || 0]).sort((a, b) => b[1] - a[1]);
+  const gr = {}; TVs.forEach(e => (gr[e.g] ||= new Set()).add(e.mun));
+  const greach = Object.entries(gr).map(([g, ms]) => [g, [...ms].reduce((a, m) => a + M[m].pop, 0) / POP * 100, ms.size]).sort((a, b) => b[1] - a[1]);
+  const tot = greach.reduce((a, x) => a + x[1], 0), hhi = greach.reduce((a, x) => a + (x[1] / tot * 100) ** 2, 0);
+  const cr = n => greach.slice(0, n).reduce((a, x) => a + x[1], 0) / tot * 100;
+  const pct = v => (v).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%';
+  app.innerHTML = `<section class="band wrap">${kick('concentracao', 'Concentração')}<h1>Em ${fmt(cm[1])} municípios, só uma rede privada de TV tem transmissor. Em ${fmt(soGlobo.length)} deles, é a Globo</h1>
+    <p class="lead">Alcance da TV aberta medido pela presença de geradora ou retransmissora no município, ponderada pela população do Censo 2022. Presença não é audiência, e o sinal também chega por transmissores vizinhos, parabólica e cabo.</p>
+    <div class="figs">
+      <div><div class="fig-n">${pct(cp[4] / POP * 100)}</div><div class="fig-l">da população vive onde há cinco ou mais redes privadas</div></div>
+      <div><div class="fig-n">${pct((cp[0] + cp[1]) / POP * 100)}</div><div class="fig-l">vive onde há no máximo uma</div></div>
+      <div><div class="fig-n">${fmt(cm[0])}</div><div class="fig-l">municípios sem transmissor de rede privada</div></div>
+      <div><div class="fig-n">${fmt(Math.round(hhi))}</div><div class="fig-l">índice HHI do alcance por grupo societário (abaixo de 1.500: não concentrado)</div></div>
+    </div>
+    <div class="home"><div>
+      <div class="seg" id="seg" role="group" aria-label="Indicador do mapa"><button aria-pressed="true" data-m="redes">Redes por município</button><button aria-pressed="false" data-m="globo">Só a Globo</button><button aria-pressed="false" data-m="grupos">Grupos donos</button></div>
+      <div class="mapbox" id="mb"><svg role="img" aria-label="Mapa da pluralidade da TV por município"></svg><div class="tip"></div></div>
+      <div class="legend" id="lg"></div></div>
+    <div><h2>Municípios e população por número de redes privadas</h2>
+      <p class="own" style="margin:0 0 6px">Municípios</p>${stk(CL.map((c, i) => [c[0], cm[i], c[1]]))}
+      <p class="own" style="margin:14px 0 6px">População</p>${stk(CL.map((c, i) => [c[0], Math.round(cp[i] / POP * 1000) / 10, c[1], '%']).map(p => [p[0], p[1], p[2], '%']))}
+      <h2 style="margin-top:26px">Alcance das redes de TV</h2><p class="own" style="margin-top:-4px">Parcela da população em municípios com transmissor da rede, e quantos grupos operam esses transmissores.</p>
+      ${hb(reach.slice(0, 12).map(r => [rb(r[0]), [[r[1], rcor(r[0]) || 'var(--mut)']], null, pct(r[1])]), 100)}
+    </div></div>
+    <div class="cols" style="margin-top:30px"><div><h2>Grupos societários com maior alcance</h2>
+      ${hb(greach.slice(0, 12).map(x => [`<a href="#g-${esc(x[0])}">${esc(gname(G[x[0]]))}</a>`, [[x[1], 'var(--red)']], null, pct(x[1])]), Math.ceil(greach[0][1] / 10) * 10)}
+      <p class="own">Os 4 maiores grupos somam ${pct(cr(4))} do alcance total; os 8 maiores, ${pct(cr(8))}; os 20 maiores, ${pct(cr(20))}.</p></div>
+    <div><h2>Quem opera cada rede</h2><p class="own" style="margin-top:-4px">As grandes redes chegam aos municípios por meio de muitos donos diferentes: afiliadas, prefeituras e outros grupos.</p>
+      ${hb(reach.slice(0, 8).map(r => [rb(r[0]), [[r[3], rcor(r[0]) || 'var(--mut)']], null, fmt(r[3]) + ' grupos']), Math.max(...reach.slice(0, 8).map(r => r[3])))}</div></div>
+    <p class="note">Redes públicas (TV Brasil, Câmara, Senado, TV Cultura e emissoras estaduais) não entram na contagem de redes privadas. O HHI usa como participação de cada grupo a população dos municípios onde ele tem transmissor.</p></section>`;
+  const fills = {
+    redes: [id => CL[cls(rM[id]?.size || 0)][1], id => `${rM[id]?.size || 0} redes privadas`, () => CL.map(c => `<span><i class="sw" style="background:${c[1]}"></i>${c[0]}</span>`).join('')],
+    globo: [id => rM[id]?.size === 1 && rM[id].has('GLOBO') ? 'var(--s3)' : rM[id]?.has('GLOBO') ? 'var(--s1)' : 'var(--zero)', id => rM[id]?.has('GLOBO') ? (rM[id].size === 1 ? 'só a Globo' : `Globo e mais ${rM[id].size - 1}`) : 'sem transmissor da Globo', () => `<span><i class="sw" style="background:var(--s3)"></i>Globo é a única rede privada (${fmt(soGlobo.length)})</span><span><i class="sw" style="background:var(--s1)"></i>Globo e outras</span><span><i class="sw" style="background:var(--zero)"></i>sem transmissor da Globo</span>`],
+    grupos: [id => CL[cls(gM[id]?.size || 0)][1], id => `${gM[id]?.size || 0} grupos donos de transmissores de TV`, () => CL.map(c => `<span><i class="sw" style="background:${c[1]}"></i>${c[0]}</span>`).join('') + '<span>grupos privados</span>']};
+  const mp = mapa(document.getElementById('mb'), {fill: fills.redes[0], tip: fills.redes[1]});
+  const lg = document.getElementById('lg'); lg.innerHTML = fills.redes[2]();
+  document.getElementById('seg').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const f = fills[b.dataset.m];
+    document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); mp.set({fill: f[0], tip: f[1]}); lg.innerHTML = f[2](); };
+}
+
+function politicos() {
+  app.innerHTML = `<section class="band wrap loading">Carregando…</section>`;
+  Promise.all([loadPol(), loadEmp()]).then(() => {
+    /* uma entrada por parlamentar, com vínculos diretos e indiretos e o status de cada um */
+    const P = {};
+    const reg = (id, r) => P[id] ||= {...r, id, dir: [], conf: [], pend: []};
+    POL.politicos.forEach(p => { const x = reg(p.id, p); x.dir = p.vinculos; });
+    POL.indicios.forEach(p => p.itens.forEach(i => { const st = indSt(i.b, i.k); if (st === 'descartado') return; const x = reg(p.id, p); (st === 'confirmado' ? x.conf : x.pend).push(i); }));
+    const L = Object.values(P).filter(x => x.dir.length || x.conf.length || x.pend.length);
+    const cat = x => x.dir.length ? 'd' : x.conf.length ? 'c' : 'p';
+    const CC = {d: ['Sócio, confirmado pelo CPF', 'var(--brown)'], c: ['Ligação indireta confirmada na revisão', '#b5582a'], p: ['Indício ainda não verificado', 'var(--red2)']};
+    const ord = {d: 0, c: 1, p: 2};
+    L.sort((a, b) => ord[cat(a)] - ord[cat(b)] || (b.dir.length + b.conf.length + b.pend.length) - (a.dir.length + a.conf.length + a.pend.length));
+    const n = {d: 0, c: 0, p: 0}; L.forEach(x => n[cat(x)]++);
+    const bOf = x => new Set([...x.dir.map(v => v.b), ...x.conf.map(v => v.b), ...x.pend.map(v => v.b)]);
+    const munCat = {}; L.forEach(x => { const c = cat(x); const bs = new Set([...x.dir.map(v => v.b), ...x.conf.map(v => v.b)]);
+      EM.forEach(e => { if (bs.has(e.b)) { if (!munCat[e.mun] || ord[munCat[e.mun]] > ord[c]) munCat[e.mun] = x.dir.some(v => v.b === e.b) ? 'd' : 'c'; } else if (x.pend.some(v => v.b === e.b) && !munCat[e.mun]) munCat[e.mun] = 'p'; }); });
+    const est = bs => EM.filter(e => bs.has(e.b));
+    const bD = new Set(L.flatMap(x => x.dir.map(v => v.b))), eD = est(bD);
+    const agg = k => { const o = {}; L.forEach(x => { (o[x[k]] ||= {d: 0, c: 0, p: 0})[cat(x)]++; }); const rows = Object.entries(o).sort((a, b) => b[1].d - a[1].d || b[1].c - a[1].c || b[1].p - a[1].p).slice(0, 14); const mx = Math.max(...rows.map(r => r[1].d + r[1].c + r[1].p));
+      const det = v => [v.d && `${v.d} ${v.d > 1 ? 'sócios' : 'sócio'}`, v.c && `${v.c} com ligação indireta confirmada`, v.p && `${v.p} com indício a verificar`].filter(Boolean).join(', ');
+      return `<p class="own" style="margin:-4px 0 8px">Número de parlamentares${k === 'uf' ? ' eleitos pelo estado' : ' do partido'}. Sócio: o próprio parlamentar está no quadro da empresa. Indireto: ligação por parente ou sócio, confirmada na revisão. A verificar: indício ainda não checado.</p>` +
+        '<div class="hbw">' + hb(rows.map(([nm, v]) => [`<span title="${esc(nm + ': ' + det(v))}">${esc(nm)}</span>`, [[v.d, CC.d[1]], [v.c, CC.c[1]], [v.p, CC.p[1]]], null, `<span class="c3" title="${esc(det(v))}">${[[v.d, CC.d[1]], [v.c, CC.c[1]], [v.p, 'var(--ink)']].map(([n, c]) => n ? `<b style="color:${c}">${n}</b>` : '<b class="z">–</b>').join('')}</span>`]), mx).replace('<div class="hb">', `<div class="hb"><span class="lab"></span><span class="bar hd"></span><span class="v c3 hd"><b style="color:${CC.d[1]}">Sócios</b><b style="color:${CC.c[1]}">Indiretos</b><b>A verificar</b></span>`) + '</div>'; };
+    const leg = `<div class="legend">${Object.values(CC).map(c => `<span><i class="sw" style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div>`;
+    const empLink = b => `<a href="#e-${esc(b)}">${esc(tc(EMP[b]?.razao || b))}</a>`;
+    const card = x => { const c = cat(x); return `<div class="pol" data-c="${c}" style="border-left-color:${CC[c][1]}"><h3>${esc(x.nome)}</h3><div class="own">${esc(cargo(x))}</div>
+      ${x.dir.map(v => { const l = EM.filter(e => e.b === v.b), ne = l.filter(e => LOCAL.has(e.s)).length, g = G[BG[v.b]];
+        return `<div class="vin"><span class="flag">Sócio</span> ${empLink(v.b)}<div class="own">${esc(v.q)}${v.desde ? ' desde ' + esc(v.desde) : ''}${v.via ? ', por meio de ' + esc(tc(v.via)) : ''} · ${fmt(ne)} ${ne === 1 ? 'emissora' : 'emissoras'}${l.length - ne ? ', ' + fmt(l.length - ne) + ' retransm.' : ''}${g && g.n > 1 ? ` · <a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : ''} · <a href="#p-${esc(v.pessoa)}">ficha</a></div></div>`; }).join('')}
+      ${x.conf.map(i => `<div class="vin"><span class="flag" style="background:${CC.c[1]}">Confirmado</span> ${esc(tc(i.pessoa))} em ${empLink(i.b)}<div class="own">${esc(i.tipo)}</div></div>`).join('')}
+      ${x.pend.length ? `<div class="vin"><span class="flag i">Não verificado</span> <span class="own">${esc([...new Set(x.pend.map(i => i.tipo))].join('; '))}</span><div style="font-size:14px;margin-top:4px">${x.pend.slice(0, 4).map(i => `${esc(tc(i.pessoa))} em ${empLink(i.b)}`).join('<br>')}${x.pend.length > 4 ? `<div class="own">e mais ${x.pend.length - 4}</div>` : ''}</div></div>` : ''}</div>`; };
+    app.innerHTML = `<section class="band wrap">${kick('politicos', 'Políticos')}<h1>${n.d} parlamentares federais são sócios de empresas de rádio e TV; ${n.c + n.p === 1 ? 'outro tem ligação indireta' : `outros ${n.c + n.p} têm ligações indiretas`}</h1>
+      <p class="lead">Vínculo direto: o deputado ou senador está no quadro de sócios da Receita Federal com o mesmo nome e os mesmos dígitos de CPF registrados no TSE. Ligações indiretas: sócios do parlamentar em outras empresas, ou sócios com o mesmo sobrenome pouco comum no mesmo estado, que a equipe revisa um a um. O artigo 54 da Constituição veda que deputados e senadores sejam sócios de concessionárias de serviço público; sua aplicação à radiodifusão está em discussão no STF (ADPFs 246 e 379).</p>
+      <div class="figs">
+        <div><div class="fig-n" style="color:var(--red)">${n.d}</div><div class="fig-l">sócios, confirmados pelo CPF</div></div>
+        <div><div class="fig-n">${n.c}</div><div class="fig-l">com ligação indireta confirmada na revisão</div></div>
+        <div><div class="fig-n">${n.p}</div><div class="fig-l">com indícios ainda não verificados</div></div>
+        <div><div class="fig-n">${fmt(eD.filter(e => LOCAL.has(e.s)).length)}</div><div class="fig-l">emissoras e ${fmt(eD.filter(e => !LOCAL.has(e.s)).length)} retransmissoras de empresas com sócio parlamentar</div></div></div>
+      <div class="home"><div><div class="mapbox" id="mb"><svg role="img" aria-label="Municípios com estações ligadas a parlamentares"></svg><div class="tip"></div></div>${leg}</div>
+      <div><h2>Por partido</h2>${agg('partido')}${leg}<h2 style="margin-top:22px">Por estado</h2>${agg('uf')}${leg}</div></div>
+      <h2 style="margin-top:30px">Parlamentares</h2>
+      <div class="seg" id="fpol" role="group" aria-label="Filtrar"><button aria-pressed="true" data-f="">Todos (${L.length})</button><button aria-pressed="false" data-f="d">Sócios (${n.d})</button><button aria-pressed="false" data-f="c">Indiretos confirmados (${n.c})</button>${n.p ? `<button aria-pressed="false" data-f="p">A verificar (${n.p})</button>` : ''}</div>
+      <div class="pgrid" id="pg">${L.map(card).join('')}</div>
+      <p class="note">Indícios não verificados não significam parentesco nem controle; podem ser coincidência de sobrenome ou sociedade em outro negócio. ${LIVE ? 'Esta página acompanha a revisão em tempo real.' : 'A revisão é contínua e esta página é atualizada conforme os casos são checados.'}</p>
+      <p class="own">Fonte: ${esc(POL.fonte)}. Cobre deputados federais e senadores; deputados estaduais, governadores, prefeitos e vereadores entram numa próxima etapa.</p></section>`;
+    mapa(document.getElementById('mb'), {fill: id => munCat[id] ? CC[munCat[id]][1] : 'var(--zero)', tip: id => munCat[id] ? CC[munCat[id]][0] : 'sem ligação identificada'});
+    document.getElementById('fpol').onclick = ev => { const bt = ev.target.closest('button'); if (!bt) return;
+      document.querySelectorAll('#fpol button').forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
+      document.querySelectorAll('#pg .pol').forEach(c => c.hidden = !!bt.dataset.f && c.dataset.c !== bt.dataset.f); };
+  });
+}
+
+function revisao(modo) {
+  if (!PODE) { app.innerHTML = `<section class="band wrap"><h1>Área de revisão</h1><p class="lead">Disponível só para quem foi convidado a revisar os grupos.</p></section>`; return; }
+  const carrega = src => new Promise(ok => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; document.body.appendChild(sc); });
+  const go = () => (modo === 'imp' ? window.REVIMP : window.REVISAO).abrir(app);
+  if (window.REVISAO && (modo !== 'imp' || window.REVIMP)) return go();
+  app.innerHTML = `<section class="band wrap loading">Carregando a revisão…</section>`;
+  (window.REVISAO ? Promise.resolve() : carrega('revisao.js')).then(() => modo === 'imp' && !window.REVIMP ? carrega('revisao_impressos.js') : null).then(go);
+}
+window.SITE = {imp: () => loadImp().then(() => IMP), pes: () => loadPes().then(() => PJB), get: () => ({EM, G, GB, DEC, M, B0, esc, fmt, tc, gname, rb, LOCAL, SERV, TIPO, NIVL, NIVC, TIPI, nivChip, UFN}), db: () => DB, user: () => USR, aplicar: d => aplicar(d)};
+
+function naoAchou() { app.innerHTML = `<section class="band wrap"><h1>Página não encontrada</h1><p><a href="#inicio">Voltar ao início</a></p></section>`; }
+
+let DB = null, USR = null, PODE = false;
+async function conectar() {
+  try { DB = window.claude ? await window.claude.use('db') : null; USR = window.claude ? await window.claude.use('user') : null; } catch (e) { DB = null; }
+  if (USR) { try { PODE = (await USR.can('data.write')) === true || (await USR.canEdit()) === true; } catch (e) {} }
+  if (PODE) { document.getElementById('navrev').hidden = false; if (location.hash.startsWith('#revisao')) route(); }
+  if (!DB) return;
+  DB.collection('publicado').onSnapshot(snap => {
+    const d = {}; snap.docs.forEach(x => d[x.id] = x.data());
+    if (snap.metadata.fromCache && !snap.size) return;
+    LIVE = true; aplicar(d);
+    const h = location.hash.slice(1);
+    if (h === 'revisao') window.REVISAO?.atualizar(); else if (h === 'revisao-imp') window.REVIMP?.atualizar(); else if (!document.activeElement || !document.activeElement.closest('.ctl,.busca')) route(true);
+  }, () => {});
+}
+function route(manterRolagem) {
+  const h = location.hash.slice(1) || 'inicio';
+  const navH = h.startsWith('j-') ? (IMPI[h.slice(2)] && ehWeb(IMPI[h.slice(2)]) ? 'sites' : 'impressos') : ({g:'grupos', e:'veiculos', p:'pessoas', m:'inicio', revisao:'revisao'}[h.split('-')[0]] || h);
+  document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + navH ? 'page' : 'false'));
+  if (h.startsWith('m-')) municipio(h.slice(2));
+  else if (h.startsWith('g-')) grupo(h.slice(2));
+  else if (h.startsWith('e-')) entidade(h.slice(2));
+  else if (h.startsWith('p-')) pessoa(h.slice(2));
+  else if (h.startsWith('j-')) impresso(h.slice(2));
+  else if (h === 'impressos') impressos();
+  else if (h === 'sites') impressos('sites');
+  else if (h === 'revisao-imp') revisao('imp');
+  else if (h === 'grupos') grupos();
+  else if (h === 'veiculos') veiculos();
+  else if (h === 'pessoas') pessoas();
+  else if (h === 'concentracao') concentracao();
+  else if (h === 'politicos') politicos();
+  else if (h === 'metodo') metodo();
+  else if (h === 'revisao') revisao();
+  else inicio();
+  if (!manterRolagem) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => { if (topo) route(); });
+
+/* ---------- busca ---------- */
+const q = document.getElementById('q'), sug = document.getElementById('sug');
+const nrm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let sel = -1;
+q.addEventListener('input', () => {
+  const t = nrm(q.value.trim()); sel = -1;
+  if (t.length < 2 || !topo) { sug.style.display = 'none'; return; }
+  const ms = MUNS.filter(m => nrm(m[1]).startsWith(t)).sort((a, b) => b[3] - a[3]).slice(0, 6).map(m => ({h:'m-' + m[0], a:`${m[1]}`, b:`${m[2]} · município`}));
+  const gs = GL.filter(g => g.n > 1 && nrm(g.nome).includes(t)).sort((a, b) => b.ne - a.ne || b.n - a.n).slice(0, 5).map(g => ({h:'g-' + g.id, a:gname(g), b:`${fmt(g.ne)} emissoras · grupo`}));
+  let ps = [];
+  if (PES && t.length > 3) { ps = PES.filter(p => nrm(p.nome).includes(t)).slice(0, 5).map(p => ({h:'p-' + p.id, a:tc(p.nome), b:`pessoa · ${fmt(p.ne)} emissoras`})); }
+  else if (EMP && t.length > 3) { const seen = new Set(); for (const [b, e] of Object.entries(EMP)) { if (ps.length > 4) break; for (const s of e.socios) if (nrm(s[0]).includes(t)) { const em = EM.find(x => x.b === b); if (em && em.g && !seen.has(em.g)) { seen.add(em.g); ps.push({h:'g-' + em.g, a:tc(s[0]), b:`sócio · ${gname(G[em.g])}`}); } break; } } }
+  const is = IMP && t.length > 2 ? IMP.filter(i => i.vis && nrm(i.nome + ' ' + i.razao).includes(t)).sort((a, b) => (a.niv === 'provavel') - (b.niv === 'provavel') || b.cap - a.cap).slice(0, 4).map(i => ({h:'j-' + i.b, a:i.nome, b:`${TIPI[i.tipo].toLowerCase()}${M[i.mun] ? ' · ' + M[i.mun].nome : ''}`})) : [];
+  const all = [...ms, ...gs, ...is, ...ps];
+  sug.innerHTML = all.length ? all.map((x, i) => `<li><a href="#${esc(x.h)}" data-i="${i}"><span>${esc(x.a)}</span><small>${esc(x.b)}</small></a></li>`).join('') : '<li><a>Nada encontrado</a></li>';
+  sug.style.display = 'block';
+});
+q.addEventListener('focus', () => { if (location.hash === '#revisao' && document.getElementById('rq')) { q.blur(); document.getElementById('rq').focus(); return; } loadEmp(); loadPes(); loadImp(); });
+q.addEventListener('keydown', ev => {
+  const as = [...sug.querySelectorAll('a[href]')]; if (!as.length) return;
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length; as.forEach((a, i) => a.classList.toggle('on', i === sel)); }
+  if (ev.key === 'Enter') { ev.preventDefault(); location.hash = as[Math.max(sel, 0)].getAttribute('href').slice(1); sug.style.display = 'none'; q.blur(); }
+  if (ev.key === 'Escape') sug.style.display = 'none';
+});
+sug.addEventListener('click', () => { sug.style.display = 'none'; q.value = ''; });
+document.addEventListener('click', ev => { if (!ev.target.closest('.busca')) sug.style.display = 'none'; });
+}
+</script>
+</body>
+</html>

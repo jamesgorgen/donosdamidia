@@ -1,0 +1,19 @@
+# Área da equipe e API do Donos da Mídia no Cloudflare
+name = "donosdamidia"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "revisao.donosdamidia.tec.br", custom_domain = true },
+  { pattern = "api.donosdamidia.tec.br", custom_domain = true },
+]
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "donosdamidia"
+database_id = "6d7a5dc8-0ecc-4621-a2b5-a0719a914a21"

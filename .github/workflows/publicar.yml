@@ -1,0 +1,41 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: publicar, cancel-in-progress: false }
+jobs:
+  cloudflare:
+    name: Área da equipe e API (Cloudflare)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Domínio, DNS e Cloudflare Access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REVISORES: ${{ secrets.REVISORES }}
+        run: ferramentas/cloudflare.sh
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Publicar o servidor
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --var ACCESS_TEAM:"$ACCESS_TEAM" --var ACCESS_AUD:"$ACCESS_AUD"
+  pages:
+    name: Sítio público (GitHub Pages)
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/build_publico.py site _site
+      - uses: actions/configure-pages@v5
+        with: { enablement: true }
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

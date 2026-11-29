@@ -1,0 +1,72 @@
+{
+ "G00001": {
+  "status": "confirmado",
+  "nome": "EBC",
+  "controladores": "Governo Federal",
+  "tipo_controle": "Poder público",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:27:32.738Z",
+  "indicios": {}
+ },
+ "G00002": {
+  "status": "confirmado",
+  "nome": "TV Câmara",
+  "controladores": "Câmara dos Deputados",
+  "tipo_controle": "Poder público",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:28:04.711Z",
+  "indicios": {}
+ },
+ "G00015": {
+  "status": "confirmado",
+  "nome": "TV Cultura",
+  "controladores": "",
+  "tipo_controle": "Poder público",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:19:22.367Z",
+  "indicios": {}
+ },
+ "G00016": {
+  "status": "confirmado",
+  "nome": "Irdeb",
+  "controladores": "",
+  "tipo_controle": "Poder público",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:19:56.307Z",
+  "indicios": {}
+ },
+ "G00018": {
+  "status": "confirmado",
+  "nome": "Grupo RBS",
+  "controladores": "Família Sirotsky",
+  "tipo_controle": "Família",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:22:44.083Z",
+  "indicios": {}
+ },
+ "G00019": {
+  "status": "confirmado",
+  "nome": "Grupo Mirante",
+  "controladores": "Família Sarney",
+  "tipo_controle": "Família",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:23:51.368Z",
+  "indicios": {}
+ },
+ "G00021": {
+  "status": "confirmado",
+  "nome": "Globopar",
+  "controladores": "Família Marinho",
+  "tipo_controle": "Família",
+  "excluir": [],
+  "fundir_com": "",
+  "atualizado": "2026-11-29T00:24:44.224Z",
+  "indicios": {}
+ }
+}
