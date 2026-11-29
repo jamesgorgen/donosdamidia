@@ -3,7 +3,7 @@ Diretos: nome completo + 6 dígitos visíveis do CPF iguais aos de um sócio (di
 Indícios, só para revisão: sobrenome raro do parlamentar entre sócios na mesma UF; pessoas que são sócias
 do parlamentar em outras empresas; parlamentar como representante legal de sócio.
 Uso: politicos.py <pasta dados> <pasta do sítio> <pasta da revisão>"""
-import sys, json, gzip, re, unicodedata, hashlib, collections
+import sys, json, gzip, re, unicodedata, hashlib, collections, os
 import pandas as pd
 D, SITE, REV = sys.argv[1:4]
 def norm(s):
@@ -18,7 +18,23 @@ em = pd.read_csv(f'{D}/saida/emissoras.csv', dtype=str)
 bas = set(em.basico.dropna())
 grupo_de = dict(zip(em.basico, em.grupo_id))
 ufs_de = em.groupby('basico').uf.agg(lambda s: set(s.dropna())).to_dict()
-SIT = {'Exercício': 'em exercício', 'Licença': 'licenciado do mandato', 'Suplência': 'suplente', 'Vacância': 'mandato vago', None: 'em exercício'}
+SIT = {'Exercício': 'em exercício', 'Licença': 'licenciado do mandato', 'Suplência': 'suplente', 'Vacância': 'mandato vago', None: 'em exercício', 'eleito2022': ''}
+MIN = {'De', 'Da', 'Do', 'Dos', 'Das', 'E'}
+def tcase(n): return ' '.join(w if i == 0 or w not in MIN else w.lower() for i, w in enumerate(str(n).title().split()))
+# deputados estaduais e distritais e governadores eleitos em 2022 (TSE, com CPF)
+TSE = f'{D}/tse/consulta_cand_2022_BRASIL.csv'
+CARGO_TSE = {'DEPUTADO ESTADUAL': 'Deputado(a) estadual', 'DEPUTADO DISTRITAL': 'Deputado(a) distrital', 'GOVERNADOR': 'Governador(a)'}
+if os.path.exists(TSE):
+    t = pd.read_csv(TSE, sep=';', encoding='latin1', dtype=str)
+    t = t[t.DS_CARGO.isin(list(CARGO_TSE)) & t.DS_SIT_TOT_TURNO.isin(['ELEITO', 'ELEITO POR QP', 'ELEITO POR MÉDIA'])].drop_duplicates('SQ_CANDIDATO')
+    for r in t.itertuples():
+        k = ('G' if r.DS_CARGO == 'GOVERNADOR' else 'E') + r.SQ_CANDIDATO
+        PARL[k] = {'nome': tcase(r.NM_URNA_CANDIDATO), 'nomeCompleto': r.NM_CANDIDATO, 'uf': r.SG_UF, 'partido': r.SG_PARTIDO,
+                   'cpfs': [str(r.NR_CPF_CANDIDATO).zfill(11)], 'sqs': [r.SQ_CANDIDATO], 'ex': 'eleito2022', 'cargo': CARGO_TSE[r.DS_CARGO]}
+    print('TSE 2022:', collections.Counter(v.get('cargo') for v in PARL.values() if v.get('cargo')))
+def casa(k): return {'S': 'Senado', 'E': 'Assembleia', 'G': 'Governo'}.get(k[0], 'Câmara')
+def cargo(k): return PARL[k].get('cargo') or ('Senador(a)' if k[0] == 'S' else 'Deputado(a) federal')
+def esfera(k): return 'estadual' if k[0] in 'EG' else 'federal'
 
 CH = {}
 for k, p in PARL.items():
@@ -40,10 +56,10 @@ for b in bas:
 pol = []
 for k, vs in diretos.items():
     p = PARL[k]
-    pol.append({'id': k, 'nome': p['nome'], 'completo': p['nomeCompleto'], 'casa': 'Senado' if k[0] == 'S' else 'Câmara',
+    pol.append({'id': k, 'nome': p['nome'], 'completo': p['nomeCompleto'], 'casa': casa(k), 'cargo': cargo(k), 'esfera': esfera(k),
                 'partido': p['partido'] or '', 'uf': p['uf'], 'situacao': SIT.get(p.get('ex'), p.get('ex') or ''), 'vinculos': vs})
 pol.sort(key=lambda x: (x['casa'], x['nome']))
-json.dump({'fonte': 'Receita Federal (CNPJ, nov/2026) e TSE (CPF dos candidatos eleitos), via levantamento Exterminadores do Futuro',
+json.dump({'fonte': 'Receita Federal (CNPJ, nov/2026) e TSE (CPF dos candidatos eleitos em 2022); parlamentares federais via levantamento Exterminadores do Futuro',
            'politicos': pol}, open(f'{SITE}/data/politicos.json', 'w'), ensure_ascii=False)
 
 # ---------- indícios para revisão ----------
@@ -89,7 +105,7 @@ politica = {}
 for k, vs in diretos.items():
     for v in vs: politica.setdefault(grupo_de[v['b']], {'diretos': [], 'indicios': []})['diretos'].append({'parl': k, 'b': v['b'], 'q': v['q'], 'via': v['via']})
 for g, xs in ind.items(): politica.setdefault(g, {'diretos': [], 'indicios': []})['indicios'] = xs
-parl_resumo = {k: {'nome': p['nome'], 'casa': 'Senado' if k[0] == 'S' else 'Câmara', 'partido': p['partido'] or '', 'uf': p['uf'],
+parl_resumo = {k: {'nome': p['nome'], 'casa': casa(k), 'cargo': cargo(k), 'esfera': esfera(k), 'partido': p['partido'] or '', 'uf': p['uf'],
                    'situacao': SIT.get(p.get('ex'), p.get('ex') or '')} for k, p in PARL.items()}
 json.dump({'grupos': politica, 'parlamentares': parl_resumo}, open(f'{D}/politica.json', 'w'), ensure_ascii=False)
 # indícios também no sítio (marcados como não verificados)

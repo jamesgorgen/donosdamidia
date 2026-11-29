@@ -238,7 +238,7 @@ const loadPol = () => POL ? Promise.resolve() : j('data/politicos.json').then(d 
   d.indicios.forEach(p => { PARLI[p.id] = p; p.itens.forEach(i => (POLIB[i.b] ||= []).push({pid: p.id, ...i})); }); });
 const poli = b => { const c = new Set(), pe = new Set(); (POLIB[b] || []).forEach(i => { const st = indSt(i.b, i.k); if (st === 'confirmado') c.add(i.pid); else if (st !== 'descartado') pe.add(i.pid); }); return {c, pe}; };
 const poliFlags = b => { const {c, pe} = poli(b); return (c.size ? ` <span class="flag">Ligação com parlamentar confirmada na revisão: ${esc([...c].map(id => PARLI[id].nome).join(', '))}</span>` : '') + (pe.size ? ` <a class="flag i" href="#politicos" style="text-decoration:none">Indício de ligação com ${pe.size} parlamentar${pe.size > 1 ? 'es' : ''}, não verificado</a>` : ''); };
-const cargo = p => (p.casa === 'Senado' ? 'Senador(a)' : 'Deputado(a) federal') + ' · ' + p.partido + '-' + p.uf + (p.situacao && p.situacao !== 'em exercício' ? ' · ' + p.situacao : '');
+const cargo = p => (p.cargo || (p.casa === 'Senado' ? 'Senador(a)' : 'Deputado(a) federal')) + ' · ' + p.partido + '-' + p.uf + (p.situacao && p.situacao !== 'em exercício' ? ' · ' + p.situacao : '');
 let PES = null, PESI = {}, PJB = {};
 const loadPes = () => PES ? Promise.resolve() : j('data/pessoas.json').then(d => { PES = d.map(x => ({id:x[0], nome:x[1], n:x[2], gs:x[3], v:x[4], ne:x[5], j:x[6] || []})); PES.forEach(p => { PESI[p.id] = p; p.j.forEach(v => (PJB[v[0]] ||= {})[p.nome] = p.id); }); });
 /* Jornais e revistas: base da Receita filtrada, confirmada por ANJ, Aner, Atlas da Notícia ou pela revisão.
@@ -521,7 +521,7 @@ function metodo() {
       <li>Um sócio em comum é um indício de ligação, não prova de controle. O agrupamento pode unir famílias distintas e não identifica parentes com sobrenomes diferentes nem pessoas interpostas.</li>
       <li>Fundações e associações não têm sócios; aparecem os dirigentes registrados, que não são donos.</li>
       <li>Nomes de sócios menores de idade não são exibidos.</li>
-      <li>Políticos: deputados federais e senadores são identificados pelo nome completo e pelos dígitos do CPF que constam do TSE e aparecem no quadro de sócios da Receita. Indícios (sócios do parlamentar em outras empresas e sobrenomes pouco comuns no mesmo estado) ${window.DM_PUBLICO ? 'só aparecem depois de verificados um a um pela equipe' : 'aparecem separados e marcados como não verificados'}.</li>
+      <li>Políticos: deputados federais e senadores em exercício e deputados estaduais, distritais e governadores eleitos em 2022 (lista do TSE) são identificados pelo nome completo e pelos dígitos do CPF que constam do TSE e aparecem no quadro de sócios da Receita. Indícios (sócios do parlamentar em outras empresas e sobrenomes pouco comuns no mesmo estado) ${window.DM_PUBLICO ? 'só aparecem depois de verificados um a um pela equipe' : 'aparecem separados e marcados como não verificados'}.</li>
       <li>Emissoras públicas (EBC, Câmara, Senado, governos e prefeituras) não têm sócios e aparecem como grupos próprios.</li>
       <li>Jornais e revistas: a Receita não tem cadastro de títulos. A lista parte das empresas ativas com atividade de edição de jornal ou revista, sem os microempreendedores individuais, e é confirmada pelas listas de associados da ANJ e da Aner, pelo Atlas da Notícia e pela revisão. Gráficas e agências registradas com essa atividade ficam fora até serem verificadas. Sites e veículos nativos de plataforma vêm do Atlas da Notícia; a empresa só é identificada quando o nome do veículo coincide com a razão social de uma empresa do mesmo município, e microempreendedores individuais não são ligados.</li></ul>
     <p class="note">Encontrou um erro? A revisão é contínua e as correções serão incorporadas nas próximas versões.</p></section>`;
@@ -755,6 +755,7 @@ function concentracao() {
     document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); mp.set({fill: f[0], tip: f[1]}); lg.innerHTML = f[2](); };
 }
 
+let POLESF = '';
 function politicos() {
   app.innerHTML = `<section class="band wrap loading">Carregando…</section>`;
   Promise.all([loadPol(), loadEmp()]).then(() => {
@@ -763,7 +764,8 @@ function politicos() {
     const reg = (id, r) => P[id] ||= {...r, id, dir: [], conf: [], pend: []};
     POL.politicos.forEach(p => { const x = reg(p.id, p); x.dir = p.vinculos; });
     POL.indicios.forEach(p => p.itens.forEach(i => { const st = indSt(i.b, i.k); if (st === 'descartado') return; const x = reg(p.id, p); (st === 'confirmado' ? x.conf : x.pend).push(i); }));
-    const L = Object.values(P).filter(x => x.dir.length || x.conf.length || x.pend.length);
+    const ESF = x => x.esfera || (x.id[0] === 'E' || x.id[0] === 'G' ? 'estadual' : 'federal');
+    const L = Object.values(P).filter(x => (x.dir.length || x.conf.length || x.pend.length) && (!POLESF || (POLESF === 'gov' ? x.id[0] === 'G' : ESF(x) === POLESF)));
     const cat = x => x.dir.length ? 'd' : x.conf.length ? 'c' : 'p';
     const CC = {d: ['Sócio, confirmado pelo CPF', 'var(--brown)'], c: ['Ligação indireta confirmada na revisão', '#b5582a'], p: ['Indício ainda não verificado', 'var(--red2)']};
     const ord = {d: 0, c: 1, p: 2};
@@ -776,7 +778,7 @@ function politicos() {
     const bD = new Set(L.flatMap(x => x.dir.map(v => v.b))), eD = est(bD);
     const agg = k => { const o = {}; L.forEach(x => { (o[x[k]] ||= {d: 0, c: 0, p: 0})[cat(x)]++; }); const rows = Object.entries(o).sort((a, b) => b[1].d - a[1].d || b[1].c - a[1].c || b[1].p - a[1].p).slice(0, 14); const mx = Math.max(...rows.map(r => r[1].d + r[1].c + r[1].p));
       const det = v => [v.d && `${v.d} ${v.d > 1 ? 'sócios' : 'sócio'}`, v.c && `${v.c} com ligação indireta confirmada`, v.p && `${v.p} com indício a verificar`].filter(Boolean).join(', ');
-      return `<p class="own" style="margin:-4px 0 8px">Número de parlamentares${k === 'uf' ? ' eleitos pelo estado' : ' do partido'}. Sócio: o próprio parlamentar está no quadro da empresa. Indireto: ligação por parente ou sócio, confirmada na revisão. A verificar: indício ainda não checado.</p>` +
+      return `<p class="own" style="margin:-4px 0 8px">Número de políticos${k === 'uf' ? ' eleitos pelo estado' : ' do partido'}. Sócio: o próprio político está no quadro da empresa. Indireto: ligação por parente ou sócio, confirmada na revisão. A verificar: indício ainda não checado.</p>` +
         '<div class="hbw">' + hb(rows.map(([nm, v]) => [`<span title="${esc(nm + ': ' + det(v))}">${esc(nm)}</span>`, [[v.d, CC.d[1]], [v.c, CC.c[1]], [v.p, CC.p[1]]], null, `<span class="c3" title="${esc(det(v))}">${[[v.d, CC.d[1]], [v.c, CC.c[1]], [v.p, 'var(--ink)']].map(([n, c]) => n ? `<b style="color:${c}">${n}</b>` : '<b class="z">–</b>').join('')}</span>`]), mx).replace('<div class="hb">', `<div class="hb"><span class="lab"></span><span class="bar hd"></span><span class="v c3 hd"><b style="color:${CC.d[1]}">Sócios</b><b style="color:${CC.c[1]}">Indiretos</b><b>A verificar</b></span>`) + '</div>'; };
     const leg = `<div class="legend">${Object.values(CC).map(c => `<span><i class="sw" style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div>`;
     const empLink = b => `<a href="#e-${esc(b)}">${esc(tc(EMP[b]?.razao || b))}</a>`;
@@ -785,21 +787,23 @@ function politicos() {
         return `<div class="vin"><span class="flag">Sócio</span> ${empLink(v.b)}<div class="own">${esc(v.q)}${v.desde ? ' desde ' + esc(v.desde) : ''}${v.via ? ', por meio de ' + esc(tc(v.via)) : ''} · ${fmt(ne)} ${ne === 1 ? 'emissora' : 'emissoras'}${l.length - ne ? ', ' + fmt(l.length - ne) + ' retransm.' : ''}${g && g.n > 1 ? ` · <a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : ''} · <a href="#p-${esc(v.pessoa)}">ficha</a></div></div>`; }).join('')}
       ${x.conf.map(i => `<div class="vin"><span class="flag" style="background:${CC.c[1]}">Confirmado</span> ${esc(tc(i.pessoa))} em ${empLink(i.b)}<div class="own">${esc(i.tipo)}</div></div>`).join('')}
       ${x.pend.length ? `<div class="vin"><span class="flag i">Não verificado</span> <span class="own">${esc([...new Set(x.pend.map(i => i.tipo))].join('; '))}</span><div style="font-size:14px;margin-top:4px">${x.pend.slice(0, 4).map(i => `${esc(tc(i.pessoa))} em ${empLink(i.b)}`).join('<br>')}${x.pend.length > 4 ? `<div class="own">e mais ${x.pend.length - 4}</div>` : ''}</div></div>` : ''}</div>`; };
-    app.innerHTML = `<section class="band wrap">${kick('politicos', 'Políticos')}<h1>${n.d} parlamentares federais são sócios de empresas de rádio e TV; ${n.c + n.p === 1 ? 'outro tem ligação indireta' : `outros ${n.c + n.p} têm ligações indiretas`}</h1>
-      <p class="lead">Vínculo direto: o deputado ou senador está no quadro de sócios da Receita Federal com o mesmo nome e os mesmos dígitos de CPF registrados no TSE. Ligações indiretas: sócios do parlamentar em outras empresas, ou sócios com o mesmo sobrenome pouco comum no mesmo estado, que a equipe revisa um a um. O artigo 54 da Constituição veda que deputados e senadores sejam sócios de concessionárias de serviço público; sua aplicação à radiodifusão está em discussão no STF (ADPFs 246 e 379).</p>
+    app.innerHTML = `<section class="band wrap">${kick('politicos', 'Políticos')}<div style="margin:4px 0 14px"><div class="seg" id="fesf" role="group" aria-label="Esfera">${[['', 'Todos'], ['federal', 'Congresso Nacional'], ['estadual', 'Assembleias e governos'], ['gov', 'Governadores']].map(([v, t]) => `<button aria-pressed="${POLESF === v}" data-e="${v}">${t}</button>`).join('')}</div></div><h1>${(() => { const um = n.d === 1, rot = {'': um ? 'político com mandato é sócio' : 'políticos com mandato são sócios', federal: um ? 'parlamentar federal é sócio' : 'deputados federais e senadores são sócios', estadual: um ? 'político estadual é sócio' : 'deputados estaduais, distritais e governadores são sócios', gov: um ? 'governador é sócio' : 'governadores são sócios'}[POLESF], k = n.c + n.p;
+        return `${n.d} ${rot} de empresas de rádio e TV${k ? `; ${k === 1 ? 'outro tem ligação indireta' : `outros ${k} têm ligações indiretas`}` : ''}`; })()}</h1>
+      <p class="lead">Inclui deputados federais e senadores em exercício e os deputados estaduais, distritais e governadores eleitos em 2022. Vínculo direto: o político está no quadro de sócios da Receita Federal com o mesmo nome e os mesmos dígitos de CPF registrados no TSE. Ligações indiretas: sócios do político em outras empresas, ou sócios com o mesmo sobrenome pouco comum no mesmo estado, que a equipe revisa um a um. O artigo 54 da Constituição veda que deputados e senadores sejam sócios de concessionárias de serviço público; sua aplicação à radiodifusão está em discussão no STF (ADPFs 246 e 379).</p>
       <div class="figs">
         <div><div class="fig-n" style="color:var(--red)">${n.d}</div><div class="fig-l">sócios, confirmados pelo CPF</div></div>
         <div><div class="fig-n">${n.c}</div><div class="fig-l">com ligação indireta confirmada na revisão</div></div>
         <div><div class="fig-n">${n.p}</div><div class="fig-l">com indícios ainda não verificados</div></div>
-        <div><div class="fig-n">${fmt(eD.filter(e => LOCAL.has(e.s)).length)}</div><div class="fig-l">emissoras e ${fmt(eD.filter(e => !LOCAL.has(e.s)).length)} retransmissoras de empresas com sócio parlamentar</div></div></div>
+        <div><div class="fig-n">${fmt(eD.filter(e => LOCAL.has(e.s)).length)}</div><div class="fig-l">emissoras e ${fmt(eD.filter(e => !LOCAL.has(e.s)).length)} retransmissoras de empresas com sócio político</div></div></div>
       <div class="home"><div><div class="mapbox" id="mb"><svg role="img" aria-label="Municípios com estações ligadas a parlamentares"></svg><div class="tip"></div></div>${leg}</div>
       <div><h2>Por partido</h2>${agg('partido')}${leg}<h2 style="margin-top:22px">Por estado</h2>${agg('uf')}${leg}</div></div>
-      <h2 style="margin-top:30px">Parlamentares</h2>
+      <h2 style="margin-top:30px">Políticos</h2>
       <div class="seg" id="fpol" role="group" aria-label="Filtrar"><button aria-pressed="true" data-f="">Todos (${L.length})</button><button aria-pressed="false" data-f="d">Sócios (${n.d})</button><button aria-pressed="false" data-f="c">Indiretos confirmados (${n.c})</button>${n.p ? `<button aria-pressed="false" data-f="p">A verificar (${n.p})</button>` : ''}</div>
       <div class="pgrid" id="pg">${L.map(card).join('')}</div>
       <p class="note">Indícios não verificados não significam parentesco nem controle; podem ser coincidência de sobrenome ou sociedade em outro negócio. ${LIVE ? 'Esta página acompanha a revisão em tempo real.' : 'A revisão é contínua e esta página é atualizada conforme os casos são checados.'}</p>
       <p class="own">Fonte: ${esc(POL.fonte)}. Cobre deputados federais e senadores; deputados estaduais, governadores, prefeitos e vereadores entram numa próxima etapa.</p></section>`;
     mapa(document.getElementById('mb'), {fill: id => munCat[id] ? CC[munCat[id]][1] : 'var(--zero)', tip: id => munCat[id] ? CC[munCat[id]][0] : 'sem ligação identificada'});
+    document.getElementById('fesf').onclick = ev => { const bt = ev.target.closest('button[data-e]'); if (!bt) return; POLESF = bt.dataset.e; const y = scrollY; politicos(); setTimeout(() => scrollTo(0, y), 60); };
     document.getElementById('fpol').onclick = ev => { const bt = ev.target.closest('button'); if (!bt) return;
       document.querySelectorAll('#fpol button').forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
       document.querySelectorAll('#pg .pol').forEach(c => c.hidden = !!bt.dataset.f && c.dataset.c !== bt.dataset.f); };
