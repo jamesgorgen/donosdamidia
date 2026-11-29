@@ -110,6 +110,20 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 .hb .bar i{position:absolute;top:0;bottom:0}
 .hb .v{font:700 14px Archivo,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hb .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* abertura da página inicial, no estilo do Donos da Mídia original */
+.hero{background:radial-gradient(ellipse 70% 85% at 50% 38%,#f8e2a4 0%,#efc65f 48%,#e7b043 85%);border-bottom:3px solid #4a2a1f;padding:34px 16px 30px;text-align:center;--circ:#552a22}
+.hero .marca{display:block;width:min(520px,82vw);height:auto;margin:0 auto}
+.hero .sub{font:500 17px/1.45 Inter,sans-serif;color:#4a2418;max-width:640px;margin:10px auto 22px}
+.circs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;list-style:none;margin:0;padding:0}
+.circs a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#3d2119;font:700 14px/1.2 Inter,sans-serif;width:96px}
+.circs i{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--circ);color:#f2bd48;box-shadow:0 2px 0 rgba(74,36,24,.25);transition:transform .15s,box-shadow .15s}
+.circs svg{width:50px;height:50px}
+.circs a:hover i,.circs a:focus-visible i{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 4px #fff7e0,0 6px 14px rgba(74,36,24,.3)}
+.circs a:focus-visible{outline:none}
+.circs a[aria-current=page] i{box-shadow:0 0 0 4px #fff7e0}
+@media(max-width:600px){.circs{gap:14px 10px}.circs a{width:88px;font-size:13px}.circs i{width:68px;height:68px}.circs svg{width:40px;height:40px}.hero{padding:22px 10px 22px}}
+body[data-pag=inicio] header .logo{display:none}
+
 
 .c3{display:inline-grid;grid-template-columns:repeat(3,4.2em);column-gap:6px;text-align:center}.hb .v.c3{text-align:center}.hb .v.c3.hd{white-space:normal;align-self:end}.c3 .z{color:var(--rule);font-weight:400}.c3.hd b{font:600 11px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}.hb .bar.hd{height:auto;background:none}
 @media(max-width:600px){.hbw .hb{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;row-gap:2px}.hbw .hb .bar{grid-column:1/-1;margin:0 0 8px;padding:0;max-width:none}}
@@ -133,6 +147,12 @@ footer{border-top:3px solid #4a2a1f;font-size:14px;color:#f3e3c6;background:#3d2
 <symbol id="i-municipio" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
 <symbol id="i-grupos" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M10.8 7.7 6.8 15.8M13.2 7.7l4 8.1M8 18h8"/></symbol>
 <symbol id="i-impressos" viewBox="0 0 24 24"><path d="M5 4h12v15a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M17 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M8 8h6M8 11.5h6M8 15h3.5"/></symbol>
+<symbol id="c-inicio" viewBox="0 0 48 48"><path fill="currentColor" d="M24 7 5 23.5h5.5V40h10.5V30h6v10h10.5V23.5H43z"/></symbol>
+<symbol id="c-radiotv" viewBox="0 0 48 48"><g fill="currentColor"><path d="M23 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path fill-rule="evenodd" d="M18 13h22a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3zm2 4v13h15V17z"/><rect x="37.5" y="18" width="3" height="3" rx="1.5"/><rect x="37.5" y="24" width="3" height="3" rx="1.5"/><path fill-rule="evenodd" d="M7 27h17a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V29a2 2 0 0 1 2-2zm2 4v6h6v-6zm9 1v1.6h5V32zm0 3.4V37h5v-1.6z"/><path d="M9 27l3-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></symbol>
+<symbol id="c-impressos" viewBox="0 0 48 48"><g fill="currentColor"><path fill-rule="evenodd" d="M9 9h25v26a4 4 0 0 0 4 4H13a4 4 0 0 1-4-4zm4 4v7h17v-7zm0 10v2.4h17V23zm0 5v2.4h17V28zm0 5v2.4h11V33z"/><path d="M36 16h4v19a3 3 0 0 1-6 0V16z"/></g></symbol>
+<symbol id="c-sites" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="24" cy="24" r="15.5" fill="currentColor"/><g stroke="var(--circ)" stroke-width="2"><path d="M8.5 24h31M24 8.5c4.2 4.3 6.3 9.5 6.3 15.5S28.2 35.2 24 39.5C19.8 35.2 17.7 30 17.7 24S19.8 12.8 24 8.5zM11 16.5h26M11 31.5h26"/></g></g></symbol>
+<symbol id="c-concentracao" viewBox="0 0 48 48"><g fill="none" stroke="currentColor"><circle cx="24" cy="24" r="15.5" stroke-width="7" stroke-dasharray="7.2 2.2" transform="rotate(20 24 24)" pathLength="100" stroke-dashoffset="0"/><circle cx="24" cy="24" r="7.5" stroke-width="5" stroke-dasharray="11 3" pathLength="100" transform="rotate(20 24 24)"/></g><path d="M24 24 46 18v12z" fill="var(--circ)"/></symbol>
+<symbol id="c-pessoas" viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="16.5" cy="14.5" rx="5" ry="6"/><ellipse cx="31.5" cy="12.5" rx="5" ry="6"/><path d="M6 41v-8.5a10.5 10.5 0 0 1 21 0V41h-4.5v-8a6 6 0 0 0-12 0v8z"/><path d="M21 41v-10.5a10.5 10.5 0 0 1 21 0V41h-4.5v-10a6 6 0 0 0-12 0v10z"/></g></symbol>
 <symbol id="i-sites" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></symbol>
 <symbol id="i-veiculos" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 4l4 4 4-4"/><circle cx="16.5" cy="14" r="2"/><path d="M6.5 12h5M6.5 15h5M6.5 18h3"/></symbol>
 <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="16.8" cy="9" r="2.4"/><path d="M15.5 14.7c3 .1 5 2.1 5 5.3"/></symbol>
@@ -296,8 +316,11 @@ function inicio() {
   const munsCom = new Set(prop.map(e => e.mun)).size;
   const nTV = prop.filter(e => e.s === 'tvg').length, nTVcam = prop.filter(e => e.s === 'tvg' && /CAMARA DOS DEPUTADOS/i.test(e.ent)).length;
   const max = top[0].ne;
-  app.innerHTML = `<section class="band wrap">
-    ${kick('inicio', 'Início')}
+  const circ = (h, ic, t) => `<li><a href="#${h}"${h === 'inicio' ? ' aria-current="page"' : ''}><i><svg aria-hidden="true"><use href="#c-${ic}"/></svg></i>${t}</a></li>`;
+  app.innerHTML = `<section class="hero"><h1 style="position:absolute;left:-9999px">Donos da Mídia</h1><img class="marca" src="img/logo.png" alt="Donos da Mídia" width="501" height="240">
+    <p class="sub">Quem controla as emissoras de rádio e TV, os jornais, as revistas e os sites de notícias em cada cidade do Brasil.</p>
+    <div role="navigation" aria-label="Seções"><ul class="circs">${[['inicio', 'inicio', 'Início'], ['veiculos', 'radiotv', 'Rádio e TV'], ['impressos', 'impressos', 'Jornais e revistas'], ['sites', 'sites', 'Sites'], ['concentracao', 'concentracao', 'Concentração'], ['pessoas', 'pessoas', 'Pessoas']].map(c => circ(...c)).join('')}</ul></div></section>
+  <section class="band wrap">
     <h1>Quem são os donos dos <span id="ntot">…</span> veículos de comunicação do Brasil</h1>
     <p class="lead">Emissoras de rádio e TV com outorga, jornais, revistas e sites de notícias, ligados aos sócios registrados na Receita Federal. As ${fmt(nRel)} retransmissoras de TV e rádio apenas repetem o sinal de uma geradora em outras cidades e não entram na soma.</p>
     <div id="tot"></div>
@@ -776,6 +799,7 @@ async function conectar() {
 }
 function route(manterRolagem) {
   const h = location.hash.slice(1) || 'inicio';
+  document.body.dataset.pag = h.split('-')[0];
   const navH = h.startsWith('j-') ? (IMPI[h.slice(2)] && ehWeb(IMPI[h.slice(2)]) ? 'sites' : 'impressos') : ({g:'grupos', e:'veiculos', p:'pessoas', m:'inicio', revisao:'revisao'}[h.split('-')[0]] || h);
   document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + navH ? 'page' : 'false'));
   if (h.startsWith('m-')) municipio(h.slice(2));
