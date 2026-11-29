@@ -28,16 +28,23 @@ registro CNAME "www.$DOM" "${GITHUB_REPOSITORY_OWNER,,}.github.io"
 ORG=$(cf "$API/accounts/$CONTA/access/organizations" | jq -r '.result.auth_domain // empty')
 if [ -z "$ORG" ]; then  # tenta criar a organização do Zero Trust (Cloudflare One) pela API
   R=$(cf -X POST "$API/accounts/$CONTA/access/organizations" --data '{"name":"Donos da Mídia","auth_domain":"donosdamidia.cloudflareaccess.com"}')
-  echo "$R" | jq -c '.errors' ; ORG=$(echo "$R" | jq -r '.result.auth_domain // empty')
+  echo "$R" | jq -e '.success' >/dev/null || echo "::warning::$(echo "$R" | jq -c '[.errors[]?.message]')"; ORG=$(echo "$R" | jq -r '.result.auth_domain // empty')
 fi
 [ -n "$ORG" ] || falha "Não consegui ativar o Cloudflare One (Zero Trust). Abra one.dash.cloudflare.com, escolha o nome de equipe donosdamidia e o plano Free, e rode de novo."
 echo "ACCESS_TEAM=$ORG" >> "$GITHUB_ENV"
 INCLUI=$(echo "$REVISORES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | jq -R '{email:{email:.}}' | jq -s .)
 [ "$(echo "$INCLUI" | jq length)" -gt 0 ] || falha "O secret REVISORES está vazio."
-CORPO=$(jq -n --arg d "revisao.$DOM" --argjson inc "$INCLUI" '{name:"Donos da Mídia — revisão", domain:$d, type:"self_hosted", session_duration:"720h", app_launcher_visible:true,
-  policies:[{name:"Equipe", decision:"allow", include:$inc, precedence:1}]}')
-APP=$(cf "$API/accounts/$CONTA/access/apps" | jq -r --arg d "revisao.$DOM" '.result[] | select(.domain==$d) | .id' | head -1)
+erros() { echo "::error::$(echo "$1" | jq -c '[.errors[]? | (.code|tostring) + ": " + .message]')"; }
+# política reutilizável com os e-mails da equipe
+PCORPO=$(jq -n --argjson inc "$INCLUI" '{name:"Equipe Donos da Mídia", decision:"allow", include:$inc, session_duration:"720h"}')
+POL=$(cf "$API/accounts/$CONTA/access/policies?per_page=100" | jq -r '.result[]? | select(.name=="Equipe Donos da Mídia") | .id' | head -1)
+if [ -n "$POL" ]; then R=$(cf -X PUT "$API/accounts/$CONTA/access/policies/$POL" --data "$PCORPO"); else R=$(cf -X POST "$API/accounts/$CONTA/access/policies" --data "$PCORPO"); fi
+echo "$R" | jq -e '.success' >/dev/null || { erros "$R"; falha "Não consegui criar a lista de revisores no Cloudflare Access."; }
+POL=$(echo "$R" | jq -r '.result.id')
+# aplicação protegida: a área da equipe
+CORPO=$(jq -n --arg d "revisao.$DOM" --arg p "$POL" '{name:"Donos da Mídia — revisão", domain:$d, type:"self_hosted", session_duration:"720h", app_launcher_visible:true, policies:[{id:$p, precedence:1}]}')
+APP=$(cf "$API/accounts/$CONTA/access/apps?per_page=100" | jq -r --arg d "revisao.$DOM" '.result[]? | select(.domain==$d) | .id' | head -1)
 if [ -n "$APP" ]; then R=$(cf -X PUT "$API/accounts/$CONTA/access/apps/$APP" --data "$CORPO"); else R=$(cf -X POST "$API/accounts/$CONTA/access/apps" --data "$CORPO"); fi
-echo "$R" | jq -e '.success' >/dev/null || { echo "$R" | jq '.errors'; falha "Não consegui configurar o Cloudflare Access."; }
+echo "$R" | jq -e '.success' >/dev/null || { erros "$R"; falha "Não consegui configurar o Cloudflare Access."; }
 echo "ACCESS_AUD=$(echo "$R" | jq -r '.result.aud')" >> "$GITHUB_ENV"
 echo "Access configurado para $(echo "$INCLUI" | jq length) revisor(es)."
