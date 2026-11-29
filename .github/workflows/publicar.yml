@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 ferramentas/build_publico.py site _site
+        env:
+          INDEXAR: ${{ vars.INDEXAR }}
       - uses: actions/configure-pages@v5
         with: { enablement: true }
         continue-on-error: true

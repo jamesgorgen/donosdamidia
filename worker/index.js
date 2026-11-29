@@ -42,6 +42,13 @@ async function indiciosConfirmados(env, req) {
 
 export default {
   async fetch(req, env) {
+    const r = await atender(req, env);
+    const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex, nofollow'); // área da equipe e API nunca entram em buscadores
+    return new Response(r.body, {status: r.status, statusText: r.statusText, headers: h});
+  }
+};
+
+async function atender(req, env) {
     const url = new URL(req.url), publico = url.hostname.startsWith('api.') || (env.TESTE === '1' && req.headers.get('x-host') === 'api');
     const partes = url.pathname.split('/').filter(Boolean);
 
@@ -73,5 +80,4 @@ export default {
       return json({erro: 'método não permitido'}, 405);
     }
     return env.ASSETS.fetch(req);
-  }
-};
+}

@@ -9,4 +9,13 @@ d = json.load(open(p)); d['indicios'] = []  # o sítio público busca só os con
 json.dump(d, open(p, 'w'), ensure_ascii=False)
 open(f'{dst}/CNAME', 'w').write('donosdamidia.tec.br\n')
 open(f'{dst}/.nojekyll', 'w').write('')
+# Fase inicial: sem indexação em buscadores. Para liberar, crie a variável INDEXAR = 1 no repositório.
+if os.environ.get('INDEXAR') != '1':
+    h = f'{dst}/index.html'; t = open(h).read()
+    t = t.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+    open(h, 'w').write(t)
+    open(f'{dst}/robots.txt', 'w').write('User-agent: *\nAllow: /\n')  # o rastreador precisa ler a página para ver o noindex
+    print('indexação bloqueada (noindex)')
+else:
+    open(f'{dst}/robots.txt', 'w').write('User-agent: *\nAllow: /\n')
 print('versão pública em', dst, sum(len(f) for _, _, f in os.walk(dst)), 'arquivos')
