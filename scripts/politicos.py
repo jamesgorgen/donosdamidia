@@ -20,7 +20,7 @@ grupo_de = dict(zip(em.basico, em.grupo_id))
 ufs_de = em.groupby('basico').uf.agg(lambda s: set(s.dropna())).to_dict()
 SIT = {'Exercício': 'em exercício', 'Licença': 'licenciado do mandato', 'Suplência': 'suplente', 'Vacância': 'mandato vago', None: 'em exercício', 'eleito2022': ''}
 MIN = {'De', 'Da', 'Do', 'Dos', 'Das', 'E'}
-def tcase(n): return ' '.join(w if i == 0 or w not in MIN else w.lower() for i, w in enumerate(str(n).title().split()))
+def tcase(n): return ' '.join(w.upper() if not set(w.lower()) & set('aeiouáéíóúâêôãõ') else w if i == 0 or w not in MIN else w.lower() for i, w in enumerate(str(n).title().split()))
 # deputados estaduais e distritais e governadores eleitos em 2022 (TSE, com CPF)
 TSE = f'{D}/tse/consulta_cand_2022_BRASIL.csv'
 CARGO_TSE = {'DEPUTADO ESTADUAL': 'Deputado(a) estadual', 'DEPUTADO DISTRITAL': 'Deputado(a) distrital', 'GOVERNADOR': 'Governador(a)'}
