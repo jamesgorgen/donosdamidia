@@ -301,6 +301,9 @@ rows = [[c['b'], c['titulo'], c['razao'], c['tipo'], c['ibge'], c['uf'], c['nive
          round(c['cap']), c['nat'], c['atividade'], c['outros'], c['tit_auto'], c.get('cnpj', c['b'] if c['b'].isdigit() else '')] for c in lst]
 with open(f'{SITE}/data/impressos.json', 'w') as f:
     f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in rows) + '\n]')
+# impressos ligados a grupos, em arquivo leve: o sítio usa para o critério de grupo (uma emissora e um jornal já formam grupo)
+with open(f'{SITE}/data/grupos_impressos.json', 'w') as f:
+    json.dump([[c['b'], c['grupo'], c['nivel']] for c in lst if c['grupo']], f, ensure_ascii=False, separators=(',', ':'))
 print('impressos.json', len(rows), os.path.getsize(f'{SITE}/data/impressos.json') // 1024, 'KB', collections.Counter(c['nivel'] for c in lst))
 
 # pessoas: acrescenta jornais e revistas (7º campo) e cria quem só aparece em impressos

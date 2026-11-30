@@ -196,7 +196,7 @@ const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json
 
 /* Decisões da revisão: aplicadas aqui, no navegador, sobre os grupos montados automaticamente.
    Fonte: banco do sítio (ao vivo) quando disponível; senão, o arquivo data/decisoes.json publicado. */
-let GB = {}, DEC = {}, B0 = {}, BG = {}, LIVE = false;
+let GB = {}, DEC = {}, B0 = {}, BG = {}, LIVE = false, GIMP0 = [];
 function aplicar(dec) {
   DEC = dec || {};
   EM.forEach(e => { const d = DEC[e.g0]; let g = e.g0;
@@ -216,12 +216,21 @@ function aplicar(dec) {
       rev: d && ['confirmado', 'corrigido', 'dividir'].includes(d.status) ? {nome: d.nome || '', status: d.status, controladores: d.controladores || '', tipo_controle: d.tipo_controle || '', data: (d.atualizado || '').slice(0, 10)} : {}};
   });
   GL.forEach(g => G[g.id] = g);
+  /* Jornais, revistas e sites ligados a cada grupo, antes de carregar impressos.json (arquivo leve grupos_impressos.json + decisões da revisão). */
+  const ni = {}, soma = g => { if (g) ni[g] = (ni[g] || 0) + 1; };
+  GIMP0.forEach(([b, g0, niv]) => { const d = DEC['imp-' + b] || {}; if (d.grupo || d.status === 'descartado' || (niv === 'possivel' && d.status !== 'confirmado')) return; soma(resG(g0)); });
+  Object.entries(DEC).forEach(([k, d]) => { if (k.startsWith('imp-') && d.grupo && d.grupo !== 'nenhum' && d.status !== 'descartado') soma(resG(d.grupo)); });
+  GL.forEach(g => marcaGrupo(g, ni[g.id] || 0));
   idxImp();
 }
+/* Critério de grupo: mais de um veículo sob o mesmo controle. Duas ou mais empresas ligadas, ou duas ou mais emissoras próprias,
+   ou uma emissora e um jornal, revista ou site. Uma empresa com uma única emissora (com ou sem retransmissoras) é independente. */
+const marcaGrupo = (g, imp) => { g.imp = imp; g.grupo = g.emp >= 2 || g.ne + imp >= 2; };
 const gsOf = p => [...new Set(p.v.map(v => BG[v[0]]).filter(Boolean))];
 const indSt = (b, k) => DEC[B0[b]]?.indicios?.[k] || 'pendente';
 
-Promise.all([j('data/municipios.json'), j('data/grupos.json'), j('data/emissoras.json'), j('data/municipios.topo.json'), j('data/decisoes.json').catch(() => ({}))]).then(([mu, gr, em, tp, dec]) => {
+Promise.all([j('data/municipios.json'), j('data/grupos.json'), j('data/emissoras.json'), j('data/municipios.topo.json'), j('data/decisoes.json').catch(() => ({})), j('data/grupos_impressos.json').catch(() => [])]).then(([mu, gr, em, tp, dec, gimp]) => {
+  GIMP0 = gimp;
   MUNS = mu; mu.forEach(m => M[m[0]] = {id:m[0], nome:m[1], uf:m[2], pop:m[3]});
   gr.forEach(g => GB[g[0]] = {nome:g[1], tipo:g[6], emp:g[7]});
   EM = em.map(e => ({mun:e[0], s:e[1], ent:e[2], rede:e[3], g:e[4], cnpj:e[5], b:e[6], sit:e[7] || '', g0:e[8] || e[4]}));
@@ -253,7 +262,8 @@ function idxImp() { if (!IMP) return; IMPM = {}; IMPG = {};
   IMP.forEach(i => { const d = DEC['imp-' + i.b] || {};
     i.st = d.status || 'pendente'; i.niv = i.st === 'confirmado' ? 'revisado' : i.niv0; i.vis = i.st !== 'descartado' && i.niv !== 'possivel';
     i.nome = d.titulo || (i.auto ? tc(i.razao) : i.tit); i.g = d.grupo === 'nenhum' ? '' : resG(d.grupo || i.g0); i.gman = !!d.grupo;
-    if (i.vis) { if (i.mun) (IMPM[i.mun] ||= []).push(i); if (i.g) (IMPG[i.g] ||= []).push(i); } }); }
+    if (i.vis) { if (i.mun) (IMPM[i.mun] ||= []).push(i); if (i.g) (IMPG[i.g] ||= []).push(i); } });
+  GL.forEach(g => marcaGrupo(g, (IMPG[g.id] || []).length)); }
 const nivChip = i => `<span class="chip" style="background:${NIVC[i.niv]};color:${i.niv === 'provavel' || i.niv === 'possivel' ? 'var(--ink)' : '#fff'};border-color:transparent">${esc(NIVL[i.niv])}</span>`;
 const impRow = (i, semMun) => { const m = M[i.mun], g = G[i.g]; return `<tr><td><a href="#j-${esc(i.b)}"><b>${esc(i.nome)}</b></a><div class="own">${esc(TIPI[i.tipo])}${i.razao && !i.auto ? ' · ' + esc(tc(i.razao)) : ''}</div></td>${semMun ? '' : `<td>${m ? `<a href="#m-${esc(i.mun)}">${esc(m.nome)}</a> (${esc(m.uf)})` : `<span class="own">${esc(i.uf || 'Não informado')}</span>`}</td>`}<td>${nivChip(i)}</td><td>${g ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : '<span class="own">Sem ligação com rádio ou TV</span>'}</td></tr>`; };
 const SOCIO = q => /S[óo]cio|Titular/.test(q);
@@ -313,7 +323,7 @@ function mapa(el, mode) {
 
 /* ---------- páginas ---------- */
 function inicio() {
-  const pv = privados().sort((a, b) => b.ne - a.ne || b.n - a.n);
+  const pv = privados().filter(g => g.grupo).sort((a, b) => b.ne - a.ne || b.n - a.n);
   const top = pv.slice(0, 20);
   const prop = EM.filter(e => LOCAL.has(e.s)), nProp = prop.length, nRel = EM.length - nProp;
   const nTop = top.reduce((s, g) => s + g.ne, 0), rTop = top.reduce((s, g) => s + g.nr, 0);
@@ -349,7 +359,7 @@ function inicio() {
       ${tile('veiculos', nProp, `emissoras de rádio e TV: ${fmt(nTV)} geradoras de TV e ${fmt(nProp - nTV)} rádios`)}
       ${tile('impressos', imp, `jornais e revistas, ${fmt(r.impressos_confirmados)} deles confirmados por associações ou pelo Atlas da Notícia`)}
       ${tile('sites', web, `sites e veículos digitais de notícias, ${fmt(r.nativo)} deles só em redes sociais`)}
-      ${tile('grupos', privados().filter(g => g.ne >= 2).length, `grupos privados com duas ou mais emissoras; ${fmt(r.com_grupo)} jornais, revistas e sites têm os mesmos donos`)}</div>
+      ${tile('grupos', privados().filter(g => g.grupo).length, `grupos privados, com mais de um veículo sob o mesmo controle; ${fmt(r.com_grupo)} jornais, revistas e sites têm os mesmos donos`)}</div>
       ${stk([['Geradoras de TV', nTV, 'var(--brown)'], ['Rádios FM e AM', nR('fm') + nR('am'), '#c27c1e'], ['Rádios comunitárias', nR('com'), '#7a8b3a'], ['Jornais', r.jornal, '#b5582a'], ['Revistas', r.revista, '#e7b043'], ['Sites', r.site, '#2f5d7c'], ['Nativos de redes sociais', r.nativo, '#7fa3c2']])}`; };
   j('data/resumo.json').then(paintTot).catch(() => {});
   /* quando a lista completa já estiver carregada, os totais refletem a revisão */
@@ -398,7 +408,7 @@ function municipio(id) {
       ${ents.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Emissora</th><th>Serviço</th><th>Grupo</th></tr></thead><tbody>${ents.map(({e, s}) => {
         const g = G[e.g]; return `<tr><td><b><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></b> ${rb(e.rede)}<div class="own" data-b="${esc(e.b)}">Carregando sócios…</div></td>
         <td>${esc([...new Set(s)].join(', '))}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td>
-        <td>${g ? (g.n > 1 ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a><div class="own">${fmt(g.ne)} emissoras${g.nr ? ' e ' + fmt(g.nr) + ' retransmissoras' : ''}</div>` : '<span class="own">Emissora avulsa</span>') : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="own">Nenhuma emissora local.</p>'}
+        <td>${g ? (g.grupo ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a><div class="own">${fmt(g.ne)} emissoras${g.nr ? ' e ' + fmt(g.nr) + ' retransmissoras' : ''}</div>` : '<span class="own">Emissora independente</span>') : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="own">Nenhuma emissora local.</p>'}
     </div><div>
       <div class="mapbox" id="mb" style="aspect-ratio:4/3"><svg role="img" aria-label="Localização no estado"></svg><div class="tip"></div></div><div class="legend"><span><i class="sw" style="background:var(--red)"></i>${esc(m.nome)} no mapa de ${esc(UFN[m.uf] || m.uf)}</span></div>
       <h2 style="margin-top:18px">Sinais que chegam por retransmissora</h2>
@@ -418,8 +428,8 @@ function grupo(id) {
   const serv = {}; lst.forEach(e => serv[SERV[e.s]] = (serv[SERV[e.s]] || 0) + 1);
   const bs = [...new Set(lst.map(e => e.b).filter(Boolean))];
   app.innerHTML = `<section class="band wrap"><p class="own"><a href="#grupos">Grupos</a> › ${esc(TIPO[g.tipo])}</p>
-    ${kick('grupos', 'Grupo de mídia')}<h1>${esc(gname(g))}</h1>
-    <p class="lead">${g.rev?.nome ? `${esc(tc(g.nome))}. ` : ''}${g.rev?.controladores ? `Controle: ${esc(g.rev.controladores)}. ` : ''}${g.rev?.tipo_controle ? `${esc(g.rev.tipo_controle)}. ` : ''}Grupo societário com ${fmt(bs.length)} ${bs.length > 1 ? 'empresas' : 'empresa'} com emissora${g.emp > bs.length ? `, mais ${fmt(g.emp - bs.length)} holdings ou sócias` : ''}. ${revChip(g)}</p>
+    ${kick('grupos', g.grupo ? 'Grupo de mídia' : 'Emissora independente')}<h1>${esc(gname(g))}</h1>
+    <p class="lead">${g.rev?.nome ? `${esc(tc(g.nome))}. ` : ''}${g.rev?.controladores ? `Controle: ${esc(g.rev.controladores)}. ` : ''}${g.rev?.tipo_controle ? `${esc(g.rev.tipo_controle)}. ` : ''}${g.grupo ? 'Grupo societário' : 'Empresa independente, sem outros veículos ligados,'} com ${fmt(bs.length)} ${bs.length > 1 ? 'empresas' : 'empresa'} com emissora${g.emp > bs.length ? `, mais ${fmt(g.emp - bs.length)} holdings ou sócias` : ''}. ${revChip(g)}</p>
     <div class="figs">
       <div><div class="fig-n">${fmt(g.ne)}</div><div class="fig-l">emissoras</div></div>
       <div><div class="fig-n">${fmt(g.nr)}</div><div class="fig-l">retransmissoras</div></div>
@@ -458,7 +468,7 @@ function grupo(id) {
 
 function grupos() {
   app.innerHTML = `<section class="band wrap">${kick('grupos', 'Grupos')}<h1>Grupos de mídia</h1>
-    <p class="lead">Empresas e entidades reunidas por sócios em comum ou por holdings, ordenadas pelo número de emissoras próprias. Retransmissoras aparecem em coluna à parte.</p>
+    <p class="lead">Empresas e entidades reunidas por sócios em comum ou por holdings, ordenadas pelo número de emissoras próprias. Conta como grupo quem controla mais de um veículo: duas ou mais emissoras, ou uma emissora e um jornal, revista ou site. Empresas com uma única emissora aparecem como independentes na aba Rádio e TV. Retransmissoras aparecem em coluna à parte.</p>
     <div class="ctl"><label class="own" for="ft">Tipo</label><select id="ft"><option value="">Todos</option>${Object.entries(TIPO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <label class="own" for="fu">Estado</label><select id="fu"><option value="">Todos</option>${Object.keys(UFN).map(u => `<option>${u}</option>`).join('')}</select>
       <label class="own" for="fm">Mínimo de emissoras</label><select id="fm"><option>5</option><option>10</option><option>2</option><option value="1">1</option><option value="0">Também só retransmissoras</option></select></div>
@@ -467,7 +477,7 @@ function grupos() {
 </section>`;
   const f = () => {
     const t = ft.value, u = fu.value, mn = +fm.value;
-    const r = GL.filter(g => g.ne >= mn && (!t || g.tipo === t) && (!u || g.ufs.split(', ').includes(u))).sort((a, b) => b.ne - a.ne || b.nr - a.nr);
+    const r = GL.filter(g => g.grupo && g.ne >= mn && (!t || g.tipo === t) && (!u || g.ufs.split(', ').includes(u))).sort((a, b) => b.ne - a.ne || b.nr - a.nr);
     document.getElementById('tb').innerHTML = r.slice(0, 400).map(g => `<tr><td><a href="#g-${esc(g.id)}">${esc(gname(g))}</a>${g.rev?.status ? ' <span title="Revisado" style="color:#5b7a22;font-weight:700">✓</span>' : ''}<div class="own">${esc(g.rev?.tipo_controle || TIPO[g.tipo])}</div></td><td class="n">${fmt(g.ne)}</td><td class="n">${fmt(g.nr)}</td><td class="n">${fmt(g.muns)}</td><td>${esc(g.ufs.split(', ').length > 6 ? g.ufs.split(', ').length + ' estados' : g.ufs)}</td><td>${redesTxt(g.redes)}</td></tr>`).join('');
     document.getElementById('cnt').textContent = `${fmt(r.length)} grupos${r.length > 400 ? ' (mostrando os 400 maiores)' : ''}.`;
   };
@@ -509,6 +519,7 @@ function metodo() {
       <li><b>Municípios:</b> IBGE; população do Censo 2022.</li></ul>
     <h2>Como os grupos são montados</h2>
     <p>Cada emissora é ligada à empresa pelo CNPJ e aos sócios pelo quadro societário. Empresas que têm uma mesma pessoa no quadro (mesmo nome e mesmos dígitos visíveis do CPF) ou uma holding em comum formam um grupo. Pessoas que aparecem em mais de 60 empresas não unem grupos, para evitar ligações por contadores ou procuradores.</p>
+    <p>Só conta como grupo quem controla mais de um veículo: duas ou mais empresas ligadas, duas ou mais emissoras próprias, ou uma emissora e um jornal, revista ou site com os mesmos donos. Uma empresa com uma única emissora, com ou sem retransmissoras, aparece como emissora independente.</p>
     <h2>Limitações</h2><ul>
       <li>Um sócio em comum é um indício de ligação, não prova de controle. O agrupamento pode unir famílias distintas e não identifica parentes com sobrenomes diferentes nem pessoas interpostas.</li>
       <li>Fundações e associações não têm sócios; aparecem os dirigentes registrados, que não são donos.</li>
@@ -528,7 +539,7 @@ function veiculos() {
       <select id="vk" aria-label="Tipo"><option value="e">Emissoras</option><option value="r">Retransmissoras</option><option value="">Emissoras e retransmissoras</option></select>
       <select id="vs" aria-label="Serviço"><option value="">Todos os serviços</option>${Object.entries(SERV).filter(([k]) => k !== 'out').map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <select id="vr" aria-label="Rede"><option value="">Todas as redes</option>${redes.map(r => `<option>${esc(r)}</option>`).join('')}</select>
-      <select id="vg" aria-label="Grupo"><option value="">Avulsas e de grupos</option><option value="a">Só avulsas</option><option value="g">Só de grupos com 10 ou mais emissoras</option></select></div>
+      <select id="vg" aria-label="Grupo"><option value="">Independentes e de grupos</option><option value="a">Só independentes</option><option value="g">Só de grupos com 10 ou mais emissoras</option></select></div>
     <p class="own" id="vc"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Serviço</th><th>Município</th><th>Rede</th><th>Grupo</th></tr></thead><tbody id="vt"></tbody></table></div>
     <button class="btn" id="more">Mostrar mais</button></section>`;
@@ -536,14 +547,14 @@ function veiculos() {
   const vk = document.getElementById('vk'), vq = document.getElementById('vq'), vu = document.getElementById('vu'), vs = document.getElementById('vs'), vr = document.getElementById('vr'), vg = document.getElementById('vg'), more = document.getElementById('more');
   const paint = () => {
     document.getElementById('vt').innerHTML = r.slice(0, lim).map(e => { const g = G[e.g], m = M[e.mun] || {nome:'', uf:''};
-      return `<tr><td><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></td><td>${esc(SERV[e.s])}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td><td>${m.nome ? `<a href="#m-${esc(e.mun)}">${esc(m.nome)}</a> (${esc(m.uf)})` : '<span class="own">Não informado</span>'}</td><td>${rb(e.rede)}</td><td>${g && g.n > 1 ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : '<span class="own">Avulsa</span>'}</td></tr>`; }).join('');
+      return `<tr><td><a href="#e-${esc(e.b)}">${esc(tc(e.ent))}</a></td><td>${esc(SERV[e.s])}${e.sit && e.sit !== 'L' ? `<div class="own">${esc(SIT[e.sit])}</div>` : ''}</td><td>${m.nome ? `<a href="#m-${esc(e.mun)}">${esc(m.nome)}</a> (${esc(m.uf)})` : '<span class="own">Não informado</span>'}</td><td>${rb(e.rede)}</td><td>${g && g.grupo ? `<a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : '<span class="own">Independente</span>'}</td></tr>`; }).join('');
     document.getElementById('vc').textContent = `${fmt(r.length)} resultados${r.length > lim ? `, mostrando ${fmt(lim)}` : ''}.`;
     more.style.display = r.length > lim ? '' : 'none';
   };
   const f = () => {
     const t = nrm(vq.value.trim());
     r = EM.filter(e => (!vk.value || (vk.value === 'e') === LOCAL.has(e.s)) && (!vu.value || M[e.mun]?.uf === vu.value) && (!vs.value || e.s === vs.value) && (!vr.value || e.rede === vr.value) &&
-      (!vg.value || (vg.value === 'a' ? !(G[e.g]?.n > 1) : G[e.g]?.ne >= 10)) && (!t || nrm(e.ent + ' ' + (M[e.mun]?.nome || '')).includes(t)))
+      (!vg.value || (vg.value === 'a' ? !G[e.g]?.grupo : G[e.g]?.ne >= 10)) && (!t || nrm(e.ent + ' ' + (M[e.mun]?.nome || '')).includes(t)))
       .sort((a, b) => (M[a.mun]?.uf || 'ZZ').localeCompare(M[b.mun]?.uf || 'ZZ') || (M[a.mun]?.nome || '').localeCompare(M[b.mun]?.nome || ''));
     lim = 100; paint();
   };
@@ -610,7 +621,7 @@ function pessoa(id) {
         <div><div class="fig-n">${fmt(new Set(lst.map(e => M[e.mun]?.uf)).size)}</div><div class="fig-l">estados</div></div></div>
       <div class="cols"><div><div class="mapbox" id="mb" style="aspect-ratio:1/1"><svg role="img" aria-label="Presença por município"></svg><div class="tip"></div></div></div>
       <div><h2>Participações</h2>${p.v.map(([b, q, via]) => { const e = EMP[b] || {razao:b}; const n = lst.filter(x => x.b === b && LOCAL.has(x.s)).length, nr = lst.filter(x => x.b === b && !LOCAL.has(x.s)).length; const g = G[lst.find(x => x.b === b)?.g];
-        return `<div class="card" style="margin-bottom:10px"><h3><a href="#e-${esc(b)}">${esc(tc(e.razao))}</a></h3><div class="own">${esc(q)}${via ? ` em ${esc(tc(via))}, sócia desta empresa` : ''} · ${fmt(n)} emissoras${nr ? ', ' + fmt(nr) + ' retransmissoras' : ''}</div>${g && g.n > 1 ? `<div class="own">Grupo: <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div>` : ''}</div>`; }).join('')}
+        return `<div class="card" style="margin-bottom:10px"><h3><a href="#e-${esc(b)}">${esc(tc(e.razao))}</a></h3><div class="own">${esc(q)}${via ? ` em ${esc(tc(via))}, sócia desta empresa` : ''} · ${fmt(n)} emissoras${nr ? ', ' + fmt(nr) + ' retransmissoras' : ''}</div>${g && g.grupo ? `<div class="own">Grupo: <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div>` : ''}</div>`; }).join('')}
       ${pj.length ? `<h2 style="margin-top:18px"><svg class="ic" aria-hidden="true" style="vertical-align:-3px"><use href="#i-impressos"/></svg> Jornais, revistas e sites</h2>${pj.map(([i, q]) => { const g = G[i.g]; return `<div class="card" style="margin-bottom:10px"><h3><a href="#j-${esc(i.b)}">${esc(i.nome)}</a></h3><div class="own">${esc(q)} · ${esc(TIPI[i.tipo])}${M[i.mun] ? ' · ' + esc(M[i.mun].nome) + ' (' + esc(M[i.mun].uf) + ')' : ''}</div><div style="margin-top:4px">${nivChip(i)}</div>${g ? `<div class="own">Grupo: <a href="#g-${esc(g.id)}">${esc(gname(g))}</a></div>` : ''}</div>`; }).join('')}` : ''}
       <p class="own">Homônimos são possíveis: a identificação usa o nome e os dígitos visíveis do CPF publicados pela Receita.</p></div></div></section>`;
     const set = new Set([...lst.map(e => e.mun), ...pj.map(([i]) => i.mun).filter(Boolean)]);
@@ -776,7 +787,7 @@ function politicos() {
     const empLink = b => `<a href="#e-${esc(b)}">${esc(tc(EMP[b]?.razao || b))}</a>`;
     const card = x => { const c = cat(x); return `<div class="pol" data-c="${c}" style="border-left-color:${CC[c][1]}"><h3>${esc(x.nome)}</h3><div class="own">${esc(cargo(x))}</div>
       ${x.dir.map(v => { const l = EM.filter(e => e.b === v.b), ne = l.filter(e => LOCAL.has(e.s)).length, g = G[BG[v.b]];
-        return `<div class="vin"><span class="flag">Sócio</span> ${empLink(v.b)}<div class="own">${esc(v.q)}${v.desde ? ' desde ' + esc(v.desde) : ''}${v.via ? ', por meio de ' + esc(tc(v.via)) : ''} · ${fmt(ne)} ${ne === 1 ? 'emissora' : 'emissoras'}${l.length - ne ? ', ' + fmt(l.length - ne) + ' retransm.' : ''}${g && g.n > 1 ? ` · <a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : ''} · <a href="#p-${esc(v.pessoa)}">ficha</a></div></div>`; }).join('')}
+        return `<div class="vin"><span class="flag">Sócio</span> ${empLink(v.b)}<div class="own">${esc(v.q)}${v.desde ? ' desde ' + esc(v.desde) : ''}${v.via ? ', por meio de ' + esc(tc(v.via)) : ''} · ${fmt(ne)} ${ne === 1 ? 'emissora' : 'emissoras'}${l.length - ne ? ', ' + fmt(l.length - ne) + ' retransm.' : ''}${g && g.grupo ? ` · <a href="#g-${esc(g.id)}">${esc(gname(g))}</a>` : ''} · <a href="#p-${esc(v.pessoa)}">ficha</a></div></div>`; }).join('')}
       ${x.conf.map(i => `<div class="vin"><span class="flag" style="background:${CC.c[1]}">Confirmado</span> ${esc(tc(i.pessoa))} em ${empLink(i.b)}<div class="own">${esc(i.tipo)}</div></div>`).join('')}
       ${x.pend.length ? `<div class="vin"><span class="flag i">Não verificado</span> <span class="own">${esc([...new Set(x.pend.map(i => i.tipo))].join('; '))}</span><div style="font-size:14px;margin-top:4px">${x.pend.slice(0, 4).map(i => `${esc(tc(i.pessoa))} em ${empLink(i.b)}`).join('<br>')}${x.pend.length > 4 ? `<div class="own">e mais ${x.pend.length - 4}</div>` : ''}</div></div>` : ''}</div>`; };
     app.innerHTML = `<section class="band wrap">${kick('politicos', 'Políticos')}<div style="margin:4px 0 14px"><div class="seg" id="fesf" role="group" aria-label="Esfera">${[['', 'Todos'], ['federal', 'Congresso Nacional'], ['estadual', 'Assembleias e governos'], ['gov', 'Governadores']].map(([v, t]) => `<button aria-pressed="${POLESF === v}" data-e="${v}">${t}</button>`).join('')}</div></div><h1>${(() => { const um = n.d === 1, rot = {'': um ? 'político com mandato é sócio' : 'políticos com mandato são sócios', federal: um ? 'parlamentar federal é sócio' : 'deputados federais e senadores são sócios', estadual: um ? 'político estadual é sócio' : 'deputados estaduais, distritais e governadores são sócios', gov: um ? 'governador é sócio' : 'governadores são sócios'}[POLESF], k = n.c + n.p;
@@ -862,7 +873,7 @@ q.addEventListener('input', () => {
   const t = nrm(q.value.trim()); sel = -1;
   if (t.length < 2 || !topo) { sug.style.display = 'none'; return; }
   const ms = MUNS.filter(m => nrm(m[1]).startsWith(t)).sort((a, b) => b[3] - a[3]).slice(0, 6).map(m => ({h:'m-' + m[0], a:`${m[1]}`, b:`${m[2]} · município`}));
-  const gs = GL.filter(g => g.n > 1 && nrm(g.nome).includes(t)).sort((a, b) => b.ne - a.ne || b.n - a.n).slice(0, 5).map(g => ({h:'g-' + g.id, a:gname(g), b:`${fmt(g.ne)} emissoras · grupo`}));
+  const gs = GL.filter(g => g.grupo && nrm(g.nome).includes(t)).sort((a, b) => b.ne - a.ne || b.n - a.n).slice(0, 5).map(g => ({h:'g-' + g.id, a:gname(g), b:`${fmt(g.ne)} emissoras · grupo`}));
   let ps = [];
   if (PES && t.length > 3) { ps = PES.filter(p => nrm(p.nome).includes(t)).slice(0, 5).map(p => ({h:'p-' + p.id, a:tc(p.nome), b:`pessoa · ${fmt(p.ne)} emissoras`})); }
   else if (EMP && t.length > 3) { const seen = new Set(); for (const [b, e] of Object.entries(EMP)) { if (ps.length > 4) break; for (const s of e.socios) if (nrm(s[0]).includes(t)) { const em = EM.find(x => x.b === b); if (em && em.g && !seen.has(em.g)) { seen.add(em.g); ps.push({h:'g-' + em.g, a:tc(s[0]), b:`sócio · ${gname(G[em.g])}`}); } break; } } }

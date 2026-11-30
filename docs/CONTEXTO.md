@@ -146,6 +146,7 @@ Os arquivos grandes não estão no repositório: `scr.csv`, `universo.json.gz`, 
 ## 6. Decisões editoriais
 
 - Retransmissoras não contam como veículos; aparecem à parte.
+- Grupo é quem controla mais de um veículo: duas ou mais empresas ligadas, duas ou mais emissoras próprias, ou uma emissora e um jornal, revista ou site com os mesmos donos. Empresa com uma única emissora (com ou sem retransmissoras) é **emissora independente**: sai da lista de Grupos e aparece na aba Rádio e TV. O sítio aplica o critério no navegador, com `grupos_impressos.json` (gerado por `scripts/impressos.py`) e as decisões da revisão.
 - A concentração é medida pelo alcance do sinal (população com transmissor de cada grupo ou rede), e não só pelo número de outorgas.
 - Na estreia pública, indícios de ligação indireta com parlamentares **só aparecem depois de confirmados** pela equipe. Vínculo direto (nome e CPF) aparece sempre.
 - Microempreendedores individuais não entram nos impressos nem são ligados a sites, para não expor pessoas físicas.
