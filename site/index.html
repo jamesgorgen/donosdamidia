@@ -167,7 +167,7 @@ footer{border-top:3px solid #4a2a1f;font-size:14px;color:#f3e3c6;background:#3d2
 </defs></svg>
 <header><div class="bar">
   <a class="logo" href="#inicio"><img src="img/logo.png" alt="Donos da Mídia" width="501" height="240"></a>
-  <nav><a href="#inicio"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg><span>Início</span></a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-grupos"/></svg><span>Grupos</span></a><a href="#veiculos"><svg class="ic" aria-hidden="true"><use href="#i-veiculos"/></svg><span>Rádio e TV</span></a><a href="#impressos"><svg class="ic" aria-hidden="true"><use href="#i-impressos"/></svg><span>Jornais</span></a><a href="#sites"><svg class="ic" aria-hidden="true"><use href="#i-sites"/></svg><span>Sites</span></a><a href="#pessoas"><svg class="ic" aria-hidden="true"><use href="#i-pessoas"/></svg><span>Pessoas</span></a><a href="#concentracao"><svg class="ic" aria-hidden="true"><use href="#i-concentracao"/></svg><span>Concentração</span></a><a href="#politicos"><svg class="ic" aria-hidden="true"><use href="#i-politicos"/></svg><span>Políticos</span></a><a href="#revisao" id="navrev" hidden><svg class="ic" aria-hidden="true"><use href="#i-revisao"/></svg><span>Revisão</span></a><a href="#metodo"><svg class="ic" aria-hidden="true"><use href="#i-metodo"/></svg><span>Método</span></a><a href="#sobre"><svg class="ic" aria-hidden="true"><use href="#i-sobre"/></svg><span>Quem somos</span></a></nav>
+  <nav><a href="#inicio"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg><span>Início</span></a><a href="#grupos"><svg class="ic" aria-hidden="true"><use href="#i-grupos"/></svg><span>Grupos</span></a><a href="#veiculos"><svg class="ic" aria-hidden="true"><use href="#i-veiculos"/></svg><span>Rádio e TV</span></a><a href="#impressos"><svg class="ic" aria-hidden="true"><use href="#i-impressos"/></svg><span>Jornais</span></a><a href="#sites"><svg class="ic" aria-hidden="true"><use href="#i-sites"/></svg><span>Sites</span></a><a href="#pessoas"><svg class="ic" aria-hidden="true"><use href="#i-pessoas"/></svg><span>Pessoas</span></a><a href="#concentracao"><svg class="ic" aria-hidden="true"><use href="#i-concentracao"/></svg><span>Concentração</span></a><a href="#politicos"><svg class="ic" aria-hidden="true"><use href="#i-politicos"/></svg><span>Políticos</span></a><a href="#revisao" id="navrev" hidden><svg class="ic" aria-hidden="true"><use href="#i-revisao"/></svg><span>Revisão</span></a><a href="#metodo"><svg class="ic" aria-hidden="true"><use href="#i-metodo"/></svg><span>Método</span></a><a href="#sobre"><svg class="ic" aria-hidden="true"><use href="#i-sobre"/></svg><span>Sobre o projeto</span></a></nav>
   <div class="busca"><label for="q" style="position:absolute;left:-9999px">Buscar município ou grupo</label>
     <input id="q" type="search" placeholder="Buscar cidade, grupo ou sócio" autocomplete="off"><ul class="sug" id="sug" role="listbox"></ul></div>
 </div></header>
@@ -475,33 +475,24 @@ function grupos() {
 }
 
 function sobre() {
-  const tl = [['Anos 1980', 'O jornalista Daniel Herz começa a pesquisar a distribuição em massa de concessões de rádio e TV durante o governo José Sarney.'],
-    ['1994', 'A estudante de jornalismo Célia Stadnik amplia o levantamento de Herz em seu trabalho de conclusão de curso.'],
-    ['2002', 'O Instituto de Estudos e Pesquisas em Comunicação (Epcom) atualiza a pesquisa e a publica na internet como Projeto Donos da Mídia.'],
-    ['2006', 'Morre Daniel Herz. O jornalista James Görgen assume a coordenação do projeto.'],
-    ['2008', 'Última atualização da plataforma original, que depois sai do ar.'],
-    ['2026', 'O projeto é retomado com dados abertos atualizados e passa a mapear também jornais, revistas, sites e veículos nativos de redes sociais.']];
-  app.innerHTML = `<section class="band wrap">${kick('sobre', 'Quem somos')}<h1>Uma pesquisa de quatro décadas sobre quem controla a comunicação no Brasil</h1>
-    <p class="lead">O Donos da Mídia mostra quem são os proprietários dos meios de comunicação do país, como eles se organizam em grupos e redes, e onde esses grupos se cruzam com o poder político.</p>
+  app.innerHTML = `<section class="band wrap">${kick('sobre', 'Sobre o projeto')}<h1>Uma pesquisa de quatro décadas sobre quem controla a comunicação no Brasil</h1>
+    <p class="lead">O projeto Donos da Mídia mostra quem são os proprietários dos meios de comunicação do país, como eles se organizam em grupos e redes que levam à concentração econômica, e onde esses grupos se cruzam com o poder político.</p>
     <div class="cols"><div class="prose">
       <h2>A origem</h2>
-      <p>O projeto nasceu do trabalho do jornalista Daniel Herz, que nos anos 1980 investigou a distribuição em massa de concessões de rádio e televisão durante o governo José Sarney. Em 1994, a estudante de jornalismo Célia Stadnik aprofundou essa pesquisa em seu trabalho de conclusão de curso.</p>
+      <p>O projeto nasceu do trabalho do jornalista Daniel Herz, que entre 1985 e 1988 investigou a distribuição em massa de concessões de rádio e televisão durante o governo José Sarney. Em 1994, a estudante de jornalismo Célia Stadnik aprofundou essa pesquisa em seu trabalho de conclusão de curso.</p>
       <p>A internet tornou possível abrir os dados para qualquer pessoa. Em 2002, o Instituto de Estudos e Pesquisas em Comunicação (Epcom) atualizou o levantamento de Herz e Stadnik e o publicou como Projeto Donos da Mídia. Com a morte de Herz, em 2006, a coordenação passou ao jornalista James Görgen.</p>
       <h2>O que o projeto revelou</h2>
       <p>A plataforma original cruzou os dados de concessões e de quadros societários do Ministério das Comunicações e da Anatel com as listas de prefeitos, governadores, deputados e senadores. Ao longo de cerca de dez anos de trabalho, registrou 9.477 veículos ligados a 183 grupos nacionais e regionais, e identificou 271 políticos como sócios ou dirigentes de 324 veículos.</p>
-      <p>O levantamento mostrou que poucas redes privadas nacionais, apoiadas em grupos regionais afiliados, formavam um sistema de poder econômico e político presente em todo o país. Os dados foram usados em pesquisas acadêmicas, reportagens e debates sobre a regulação da mídia. A plataforma deixou de ser atualizada em 2008 e depois saiu do ar.</p>
+      <p>O levantamento mostrou que poucas redes privadas nacionais de televisão, apoiadas em grupos regionais afiliados, formavam um sistema de poder econômico e político presente em todo o país. Os dados foram usados em pesquisas acadêmicas, reportagens e debates sobre a regulação da mídia. A plataforma deixou de ser atualizada em 2008 e depois saiu do ar.</p>
       <h2>A retomada</h2>
-      <p>Vinte anos depois, o Donos da Mídia volta com outra escala. A radiodifusão hoje tem dados abertos oficiais, e a Receita Federal publica o quadro de sócios de todas as empresas do país. Isso permite refazer o mapeamento de forma completa e atualizável, em vez de depender de levantamentos manuais.</p>
-      <p>A nova versão cobre todas as emissoras de rádio e TV com outorga e amplia o mapeamento para jornais, revistas, sites de notícias e veículos que publicam só em redes sociais. Cada veículo aparece no seu município, ligado à empresa responsável, aos sócios e ao grupo a que pertence. Uma equipe revisa os grupos e as ligações com parlamentares antes de qualquer indício ser publicado.</p>
-      <p>Os dados e o código são abertos e estão no <a href="https://github.com/jamesgorgen/donosdamidia" rel="noopener">GitHub</a>. O método está descrito na aba <a href="#metodo">Método</a>.</p>
+      <p>Vinte anos depois, o projeto Donos da Mídia volta com outra escala. A radiodifusão hoje tem dados abertos oficiais e a Receita Federal publica o quadro de sócios de todas as empresas do país. Isso permite refazer o mapeamento de forma completa e atualizável, em vez de depender de levantamentos manuais.</p>
+      <p>A nova versão cobre todas as emissoras de rádio e TV com outorga no país e amplia o mapeamento para jornais, revistas, sites de notícias e veículos que publicam só em redes sociais. Cada veículo aparece no seu município, ligado à empresa responsável, aos sócios e ao grupo a que pertence. Uma equipe revisa os grupos e as ligações com parlamentares antes de qualquer indício ser publicado.</p>
+      <p>Os dados e o código são abertos e estão no <a href="https://github.com/jamesgorgen/donosdamidia" rel="noopener">GitHub</a>. A metodologia está descrita em uma <a href="#metodo">aba da plataforma</a>.</p>
     </div>
     <div>
-      <h2>Linha do tempo</h2>
-      <ol class="tl">${tl.map(([a, t]) => `<li><b>${a}</b><span>${t}</span></li>`).join('')}</ol>
-      <h2 style="margin-top:26px">Contato</h2>
+      <h2>Contato</h2>
       <p class="prose">Correções, sugestões e informações sobre a propriedade de veículos podem ser enviadas para <a href="mailto:contato@donosdamidia.tec.br"><b>contato@donosdamidia.tec.br</b></a>.</p>
       <p class="own">Coordenação: James Görgen.</p>
-      <p class="own">Referências: <a href="https://pt.wikipedia.org/wiki/Donos_da_M%C3%ADdia" rel="noopener">verbete Donos da Mídia na Wikipédia</a>; <a href="https://web.archive.org/web/2013/http://donosdamidia.com.br/" rel="noopener">versão original arquivada</a>.</p>
     </div></div></section>`;
 }
 

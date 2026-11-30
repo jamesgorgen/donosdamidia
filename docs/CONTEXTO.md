@@ -69,7 +69,7 @@ Antes da migração, o sítio e a revisão rodavam como um artefato do Claude, "
 | `docs/CONTEXTO.md` | Este documento. |
 
 ### Rotas do sítio
-`#inicio`, `#grupos`, `#g-<id>`, `#veiculos` (aba "Rádio e TV"), `#e-<cnpj básico>`, `#impressos` (aba "Jornais"), `#sites`, `#j-<id>` (ficha de jornal, revista ou site), `#pessoas`, `#p-<id>`, `#m-<ibge>`, `#concentracao`, `#politicos`, `#metodo`, `#sobre` ("Quem somos"), `#revisao` e `#revisao-imp` (só na área da equipe).
+`#inicio`, `#grupos`, `#g-<id>`, `#veiculos` (aba "Rádio e TV"), `#e-<cnpj básico>`, `#impressos` (aba "Jornais"), `#sites`, `#j-<id>` (ficha de jornal, revista ou site), `#pessoas`, `#p-<id>`, `#m-<ibge>`, `#concentracao`, `#politicos`, `#metodo`, `#sobre` ("Sobre o projeto"), `#revisao` e `#revisao-imp` (só na área da equipe).
 
 ### Identidade visual
 - Paleta da marca, fixa em todos os navegadores (não segue o modo escuro do sistema): marrom `#4a2418`, mostarda `#e7b043`, ferrugem `#b5582a` / `#9a3f1d`, fundo creme `#fffcf5`.
