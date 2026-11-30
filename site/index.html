@@ -462,8 +462,9 @@ function grupos() {
     <div class="ctl"><label class="own" for="ft">Tipo</label><select id="ft"><option value="">Todos</option>${Object.entries(TIPO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <label class="own" for="fu">Estado</label><select id="fu"><option value="">Todos</option>${Object.keys(UFN).map(u => `<option>${u}</option>`).join('')}</select>
       <label class="own" for="fm">Mínimo de emissoras</label><select id="fm"><option>5</option><option>10</option><option>2</option><option value="1">1</option><option value="0">Também só retransmissoras</option></select></div>
+    <p class="own" id="cnt"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Grupo</th><th class="n">Emissoras</th><th class="n">Retransmissoras</th><th class="n">Municípios</th><th>Estados</th><th>Redes</th></tr></thead><tbody id="tb"></tbody></table></div>
-    <p class="own" id="cnt"></p></section>`;
+</section>`;
   const f = () => {
     const t = ft.value, u = fu.value, mn = +fm.value;
     const r = GL.filter(g => g.ne >= mn && (!t || g.tipo === t) && (!u || g.ufs.split(', ').includes(u))).sort((a, b) => b.ne - a.ne || b.nr - a.nr);
