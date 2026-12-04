@@ -41,7 +41,8 @@ Até o lançamento, o sítio público está **fora dos buscadores** (`noindex`).
 ### GitHub
 - A cada envio para `main`, o fluxo **Publicar** (`.github/workflows/publicar.yml`) roda dois trabalhos:
   1. **Cloudflare:** `ferramentas/cloudflare.sh` confere o domínio, cria os registros DNS do Pages e configura o Access com a lista de revisores. Depois roda `wrangler deploy`.
-  2. **Pages:** `ferramentas/build_publico.py` monta a versão pública em `_site/` e publica no GitHub Pages.
+  2. **Pages:** `ferramentas/build_publico.py` monta a versão pública em `_site/` e publica no GitHub Pages. Nesse passo ele baixa as decisões de `api.donosdamidia.tec.br/api/publicado` e grava a cópia de reserva (`data/decisoes.json` e os indícios confirmados em `data/politicos.json`). Se a API falhar, usa a cópia do repositório.
+- O fluxo também roda **todo dia às 6h17 (Brasília)**, só com o trabalho *Pages*, para renovar a cópia de reserva com as decisões do dia. O trabalho *Cloudflare* não roda nesse horário.
 - **Segredos do repositório:**
   - `CLOUDFLARE_API_TOKEN`: chave com Workers Scripts, D1, Access (Apps and Policies, e Organizations), Zone Read, DNS e Workers Routes.
   - `REVISORES`: e-mails da equipe separados por vírgula. Para incluir ou tirar alguém, edite o segredo e rode o fluxo *Publicar* de novo (*Actions → Publicar → Run workflow*).
@@ -135,9 +136,9 @@ Os arquivos grandes não estão no repositório: `scr.csv`, `universo.json.gz`, 
   - Para grupos: `status`, `nome`, `controladores`, `tipo_controle`, `fundir_com`, `excluir`, `indicios {chave: confirmado|descartado}`.
   - Para veículos (id `imp-<id do veículo>`): `status`, `titulo`, `grupo`.
 - Coleção `revisoes/<id>`: notas, revisor e histórico. Só a equipe lê.
-- O sítio público lê as decisões a cada minuto; a área da equipe, a cada 15 segundos.
-- Decisões já tomadas:
-  - **grupos confirmados:** EBC, TV Câmara, TV Cultura, Irdeb, RBS, Mirante (indícios Sarney confirmados) e Globopar;
+- O sítio público lê as decisões a cada minuto; a área da equipe, a cada 15 segundos. Se a API não responder, o sítio público usa a cópia de reserva gravada na última publicação, inclusive para os indícios confirmados.
+- Decisões já tomadas (em 4/12/2026):
+  - **grupos confirmados (16):** EBC, TV Câmara, TV Senado, TV Cultura, Irdeb, RBS, Mirante (indícios Sarney confirmados), Globopar, Rede Minas, CNT, TV Unitins, EPC, TVE RS, TV Assembleia MG, Funart e TV Aperipê;
   - **em revisão:** Clube do Pará (indícios Barbalho confirmados), Aratu (dois indícios descartados: Gabriel Nunes não tem ligação atual) e as rádios de Euclides da Cunha (Família Nunes, indícios confirmados);
   - **jornal confirmado:** Extra.
 
@@ -167,7 +168,7 @@ Os arquivos grandes não estão no repositório: `scr.csv`, `universo.json.gz`, 
 8. **DNS:** conferir se não restou um TXT `v=spf1 -all` duplicado ao lado do SPF do Proton.
 9. **Versão antiga no Claude:** desativar a revisão no artefato antigo ou apagá-lo.
 10. **Lançamento:** ligar a indexação (variável `INDEXAR = 1`).
-11. **Decisões de reserva:** gerar periodicamente `site/data/decisoes.json` a partir do D1, para o caso de a API ficar fora do ar.
+11. ~~Decisões de reserva~~: feito em 4/12/2026. A cópia é renovada a cada publicação e diariamente (seção 2).
 
 ---
 

@@ -242,7 +242,7 @@ Promise.all([j('data/municipios.json'), j('data/grupos.json'), j('data/emissoras
 const loadEmp = () => EMP ? Promise.resolve() : Promise.all([j('data/empresas.json'), j('data/holdings.json')]).then(([e, h]) => { EMP = {}; e.forEach(x => EMP[x[0]] = {razao:x[1], nat:x[2], socios:x[3]}); HOLD = h; });
 let POL = null, POLP = {}, POLB = {}, POLIB = {}, PARLI = {};
 /* Na versão pública, os indícios vêm do servidor só depois de confirmados pela equipe. */
-const loadPol = () => POL ? Promise.resolve() : j('data/politicos.json').then(d => window.DM_PUBLICO ? j(window.DM_API + '/api/indicios').then(x => (d.indicios = x, d)).catch(() => (d.indicios = [], d)) : d).then(d => { POL = d;
+const loadPol = () => POL ? Promise.resolve() : j('data/politicos.json').then(d => window.DM_PUBLICO ? j(window.DM_API + '/api/indicios').then(x => (d.indicios = x, d)).catch(() => d) : d).then(d => { POL = d;
   d.politicos.forEach(p => p.vinculos.forEach(v => { POLP[v.pessoa] = p; (POLB[v.b] ||= []).push(p); }));
   d.indicios.forEach(p => { PARLI[p.id] = p; p.itens.forEach(i => (POLIB[i.b] ||= []).push({pid: p.id, ...i})); }); });
 const poli = b => { const c = new Set(), pe = new Set(); (POLIB[b] || []).forEach(i => { const st = indSt(i.b, i.k); if (st === 'confirmado') c.add(i.pid); else if (st !== 'descartado') pe.add(i.pid); }); return {c, pe}; };

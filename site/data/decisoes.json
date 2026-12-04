@@ -1,72 +1,255 @@
 {
  "G00001": {
-  "status": "confirmado",
-  "nome": "EBC",
+  "atualizado": "2026-11-29T00:58:33.609Z",
   "controladores": "Governo Federal",
-  "tipo_controle": "Poder público",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:27:32.738Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "EBC",
+  "status": "confirmado",
+  "tipo_controle": "Poder público"
  },
  "G00002": {
-  "status": "confirmado",
-  "nome": "TV Câmara",
+  "atualizado": "2026-11-29T00:58:52.239Z",
   "controladores": "Câmara dos Deputados",
-  "tipo_controle": "Poder público",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:28:04.711Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "TV Câmara",
+  "status": "confirmado",
+  "tipo_controle": "Poder público"
  },
  "G00015": {
-  "status": "confirmado",
-  "nome": "TV Cultura",
+  "atualizado": "2026-11-29T00:19:22.367Z",
   "controladores": "",
-  "tipo_controle": "Poder público",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:19:22.367Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "TV Cultura",
+  "status": "confirmado",
+  "tipo_controle": "Poder público"
  },
  "G00016": {
-  "status": "confirmado",
-  "nome": "Irdeb",
+  "atualizado": "2026-11-29T00:19:56.307Z",
   "controladores": "",
-  "tipo_controle": "Poder público",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:19:56.307Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "Irdeb",
+  "status": "confirmado",
+  "tipo_controle": "Poder público"
  },
  "G00018": {
-  "status": "confirmado",
-  "nome": "Grupo RBS",
+  "atualizado": "2026-11-29T00:59:26.552Z",
   "controladores": "Família Sirotsky",
-  "tipo_controle": "Família",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:22:44.083Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "Grupo RBS",
+  "status": "confirmado",
+  "tipo_controle": "Família"
  },
  "G00019": {
-  "status": "confirmado",
-  "nome": "Grupo Mirante",
+  "atualizado": "2026-11-29T01:34:38.169Z",
   "controladores": "Família Sarney",
-  "tipo_controle": "Família",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:23:51.368Z",
-  "indicios": {}
+  "indicios": {
+   "0361f409e2": "confirmado",
+   "13be0ff67a": "confirmado",
+   "289719c472": "confirmado",
+   "2eabc17938": "confirmado",
+   "305a50c005": "confirmado",
+   "38bdd99299": "confirmado",
+   "604c20eeb9": "confirmado",
+   "60638e6964": "confirmado",
+   "b1c4e390b2": "confirmado",
+   "c89127fc8d": "confirmado",
+   "d20ac2f0dd": "confirmado",
+   "d8ad036111": "confirmado"
+  },
+  "nome": "Grupo Mirante",
+  "status": "confirmado",
+  "tipo_controle": "Família"
  },
  "G00021": {
-  "status": "confirmado",
-  "nome": "Globopar",
+  "atualizado": "2026-11-29T01:00:05.495Z",
   "controladores": "Família Marinho",
-  "tipo_controle": "Família",
   "excluir": [],
   "fundir_com": "",
-  "atualizado": "2026-11-29T00:24:44.224Z",
-  "indicios": {}
+  "indicios": {},
+  "nome": "Globopar",
+  "status": "confirmado",
+  "tipo_controle": "Família"
+ },
+ "G00026": {
+  "status": "confirmado",
+  "nome": "Rede Minas",
+  "controladores": "Governo do Estado de Minas Gerais",
+  "tipo_controle": "Poder público",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T02:58:58.029Z"
+ },
+ "G00032": {
+  "status": "confirmado",
+  "nome": "CNT",
+  "controladores": "Família Martinez",
+  "tipo_controle": "Família",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:13:52.829Z"
+ },
+ "G00037": {
+  "atualizado": "2026-11-29T01:53:54.115Z",
+  "controladores": "Família Coelho",
+  "excluir": [],
+  "fundir_com": "",
+  "indicios": {
+   "a3e3368dce": "descartado",
+   "bd5d1d6ef3": "descartado"
+  },
+  "nome": "Grupo Aratu",
+  "status": "pendente",
+  "tipo_controle": "Família"
+ },
+ "G00065": {
+  "status": "confirmado",
+  "nome": "TV Unitins",
+  "controladores": "Governo do Estado de Tocantins",
+  "tipo_controle": "Universidade ou fundação educativa",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:03:00.587Z"
+ },
+ "G00071": {
+  "status": "confirmado",
+  "nome": "EPC",
+  "controladores": "Governo do Estado de Pernambuco",
+  "tipo_controle": "Poder público",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:00:35.299Z"
+ },
+ "G00081": {
+  "status": "confirmado",
+  "nome": "TV Senado",
+  "controladores": "Senado Federal",
+  "tipo_controle": "Poder público",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:01:06.587Z"
+ },
+ "G00088": {
+  "atualizado": "2026-11-29T01:37:48.569Z",
+  "controladores": "Família Barbalho",
+  "excluir": [],
+  "fundir_com": "",
+  "indicios": {
+   "01be317ac1": "confirmado",
+   "24df68e3af": "confirmado",
+   "2b38f88b1a": "confirmado",
+   "3123c68214": "confirmado",
+   "385fc8ced5": "confirmado",
+   "3a0108e12a": "confirmado",
+   "3c2ce13b0f": "confirmado",
+   "3d7226a7fc": "confirmado",
+   "403e1546ff": "confirmado",
+   "49a5e770b1": "confirmado",
+   "51744a0f54": "confirmado",
+   "5d4a38c5bc": "confirmado",
+   "613cbbbf8f": "confirmado",
+   "651a80115f": "confirmado",
+   "6bc5ee1468": "confirmado",
+   "754d6825f0": "confirmado",
+   "7839375f9e": "confirmado",
+   "7d2431df6c": "confirmado",
+   "8866cd7e1f": "confirmado",
+   "8d0d8d1708": "confirmado",
+   "8f422b24ea": "confirmado",
+   "9057a9aa9d": "confirmado",
+   "9f6d4753aa": "confirmado",
+   "ae4a447d92": "confirmado",
+   "b7f802137e": "confirmado",
+   "bd2ff9f17b": "confirmado",
+   "c19fbf011c": "confirmado",
+   "ca302a1f09": "confirmado",
+   "ceb12afc03": "confirmado",
+   "d348d40768": "confirmado",
+   "e1cb6cf37d": "confirmado",
+   "e65a6f6e03": "confirmado",
+   "f374291284": "confirmado",
+   "f663497623": "confirmado",
+   "f9b0c48538": "confirmado",
+   "fc4c575497": "confirmado",
+   "fdd33e2308": "confirmado"
+  },
+  "nome": "Sistema Clube do Pará",
+  "status": "pendente",
+  "tipo_controle": "Família"
+ },
+ "G00119": {
+  "status": "confirmado",
+  "nome": "TVE RS",
+  "controladores": "Governo do Estado do Rio Grande do Sul",
+  "tipo_controle": "Poder público",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:03:46.990Z"
+ },
+ "G00123": {
+  "status": "confirmado",
+  "nome": "TV Assembleia MG",
+  "controladores": "Assembleia Legislativa de Minas Gerais",
+  "tipo_controle": "Poder público",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:02:46.394Z"
+ },
+ "G00171": {
+  "status": "confirmado",
+  "nome": "Funart",
+  "controladores": "Governo do Estado do Piauí",
+  "tipo_controle": "Universidade ou fundação educativa",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:06:09.022Z"
+ },
+ "G00208": {
+  "status": "confirmado",
+  "nome": "TV Aperipê",
+  "controladores": "Governo do Estado de Sergipe",
+  "tipo_controle": "Universidade ou fundação educativa",
+  "fundir_com": "",
+  "excluir": [],
+  "indicios": {},
+  "atualizado": "2026-11-30T03:09:47.597Z"
+ },
+ "G00663": {
+  "atualizado": "2026-11-29T01:51:40.822Z",
+  "controladores": "Família Nunes",
+  "excluir": [],
+  "fundir_com": "",
+  "indicios": {
+   "ab82034b18": "confirmado",
+   "cac607ed39": "confirmado"
+  },
+  "nome": "Rádios Cidade e Planalto de Euclides da Cunha",
+  "status": "pendente",
+  "tipo_controle": "Família"
+ },
+ "imp-60452752": {
+  "atualizado": "2026-11-29T02:34:01.007Z",
+  "grupo": "",
+  "status": "confirmado",
+  "titulo": "Extra"
  }
 }

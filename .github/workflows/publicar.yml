@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'  # todo dia, 6h17 em Brasília: renova a cópia de reserva das decisões no sítio público
 permissions:
   contents: read
   pages: write
@@ -11,6 +13,7 @@ concurrency: { group: publicar, cancel-in-progress: false }
 jobs:
   cloudflare:
     name: Área da equipe e API (Cloudflare)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
